@@ -42,11 +42,20 @@ Setiap perubahan harus dikerjakan di branch masing-masing sesuai pembagian tugas
 
 ---
 
-## 4. Aturan Git & Keamanan Wajib
+## 4. Aturan Git, Penulisan Commit, & Keamanan Wajib
 
-1. **Jangan bekerja, commit langsung, atau force push ke `main`.** Sinkronkan dari `origin/main` sebelum mulai bekerja pada branch tugas masing-masing.
+1. **Koordinasi `main` & larangan force push:** kerjakan tugas pada branch masing-masing (`feature/...`) melalui Pull Request ke `main`, kecuali atas persetujuan dan giliran resmi Project Manager (**Riez Rafa Roro**) untuk push terkoordinasi ke `main`. Dilarang melakukan force push atau mengubah riwayat commit.
 2. **Hormati batas kepemilikan file:** jangan menimpa atau menghapus pekerjaan anggota lain; koordinasikan perubahan pada file lintas modul bersama Riez.
-3. **Format pesan commit Bahasa Indonesia:** gunakan awalan spesifik (`fitur:`, `desain:`, `perbaikan:`, `basis data:`, `dokumen:`, `pengujian:`, `konfigurasi:`, `refaktor:`).
+3. **Aturan Wajib Penulisan Commit Git:** seluruh pesan commit wajib memakai Bahasa Indonesia yang natural, singkat, jelas, dan profesional dengan format:
+   - `fitur: [penjelasan perubahan]`
+   - `perbaikan: [penjelasan perbaikan]`
+   - `tampilan: [penjelasan perubahan UI]`
+   - `dokumen: [penjelasan dokumentasi]`
+   - `pengujian: [penjelasan pengujian]`
+   - `database: [penjelasan perubahan database]`
+   - `integrasi: [penjelasan integrasi]`
+   - *Contoh:* `fitur: menambahkan halaman profil sekolah`, `perbaikan: memperbaiki validasi formulir pendaftaran`, `tampilan: merapikan navigasi halaman publik`, `dokumen: memperbarui panduan instalasi`, `pengujian: menambahkan pengujian autentikasi`.
+   - *Larangan:* jangan memakai kata generik (`update`, `fix`, `done`, `final`), kalimat terlalu panjang, bahasa Inggris bila padanan Bahasa Indonesia sudah jelas, atau pesan yang tidak mencerminkan perubahan sebenarnya. Setiap commit harus mencerminkan pekerjaan nyata anggota terkait; dilarang membuat commit palsu atau mengubah identitas penulis commit.
 4. **Dilarang keras memasukkan rahasia atau data sensitif ke repository:** jangan commit `.env`, file `*.sqlite`, `node_modules/`, `vendor/`, `frontend/dist/`, token, kata sandi pribadi, atau berkas unggahan privat PPDB (`backend/storage/app/private/`).
 5. **Larangan penyebutan alat bantu internal:** jangan menyebut alat bantu internal dalam kode, komentar, UI, commit, Pull Request, maupun dokumentasi publik.
 

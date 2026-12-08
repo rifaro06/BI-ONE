@@ -43,6 +43,6 @@ git switch main
 git pull origin main
 git switch -c feature/noval-backend
 git add backend/database backend/app/Models backend/app/Http/Controllers/Api/PublicContentController.php backend/app/Http/Controllers/Api/Admin/AdminDashboardController.php backend/app/Http/Controllers/Api/Admin/AdminSchoolController.php backend/app/Http/Controllers/Api/Admin/AdminTeacherController.php backend/app/Http/Controllers/Api/Admin/AdminContentController.php backend/tests/Feature/PublicAndAdminContentTest.php
-git commit -m "basis data: melengkapi migrasi, model, seeder, dan API konten sekolah"
+git commit -m "database: melengkapi migrasi, model, seeder, dan API konten"
 git push -u origin feature/noval-backend
 ```

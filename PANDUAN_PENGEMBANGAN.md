@@ -41,6 +41,6 @@ Menjaga agar seluruh keluaran antarmuka, teks halaman, struktur kode, keamanan, 
 ## 6. Alur Git, Review, dan Pengujian
 
 1. Sinkronkan branch `main` (`git pull origin main`) dan kerjakan perubahan pada branch resmi masing-masing (`feature/riez-project-integration`, `feature/syahid-frontend`, `feature/noval-backend`, `feature/ikrom-documentation-qa`, `feature/irfan-auth-ppdb`). Jangan bekerja atau melakukan force push langsung ke `main`.
-2. Gunakan pesan commit Bahasa Indonesia yang spesifik (mis. `fitur:`, `desain:`, `perbaikan:`, `basis data:`, `dokumen:`, `pengujian:`, `konfigurasi:`, `refaktor:`) dan koordinasikan perubahan file lintas modul dengan Project Manager.
+2. Gunakan pesan commit Bahasa Indonesia yang natural, singkat, jelas, dan profesional dengan awalan resmi (`fitur:`, `perbaikan:`, `tampilan:`, `dokumen:`, `pengujian:`, `database:`, `integrasi:`). Hindari pesan generik (`update`, `fix`, `done`, `final`), pesan bahasa Inggris jika padanan Bahasa Indonesia sudah jelas, commit palsu, atau pengubahan identitas penulis. Koordinasikan perubahan file lintas modul dengan Project Manager.
 3. Lakukan pengujian mandiri (`php artisan test`, `npm run lint`, `npm run build`, uji fungsional, responsivitas, dan kasus batas/error) sebelum mengajukan Pull Request.
 4. Setiap perubahan wajib melalui review rekan/Project Manager sebelum digabung ke `main`, dan ikuti pedoman kerja otomatis pada `AGENTS.md`.

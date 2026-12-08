@@ -45,6 +45,6 @@ git switch main
 git pull origin main
 git switch -c feature/syahid-frontend
 git add frontend/src/pages/public
-git commit -m "desain: menyempurnakan tampilan dan responsivitas halaman website publik"
+git commit -m "tampilan: menyempurnakan tata letak dan responsivitas halaman publik"
 git push -u origin feature/syahid-frontend
 ```

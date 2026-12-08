@@ -40,6 +40,6 @@ git switch main
 git pull origin main
 git switch -c feature/riez-project-integration
 git add README.md AGENTS.md PANDUAN_PENGEMBANGAN.md frontend/src/router frontend/src/components
-git commit -m "konfigurasi: merapikan fondasi arsitektur, layout bersama, dan routing BI ONE"
+git commit -m "integrasi: merapikan arsitektur, layout bersama, dan routing"
 git push -u origin feature/riez-project-integration
 ```
