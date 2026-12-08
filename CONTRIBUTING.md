@@ -51,21 +51,23 @@ git pull origin main
 Buat branch khusus untuk tugas yang sudah disetujui:
 
 ```bash
-git switch -c fitur/nama-fitur
+git switch -c feature/nama-branch
 ```
 
-Contoh penamaan branch:
-- `fitur/halaman-beranda`
-- `fitur/profil-smp-smk`
-- `fitur/api-berita`
-- `fitur/formulir-ppdb`
+Branch resmi tim dan contoh penamaan branch:
+- `feature/riez-project-integration`
+- `feature/syahid-frontend`
+- `feature/noval-backend`
+- `feature/ikrom-documentation-qa`
+- `feature/irfan-auth-ppdb`
+- `fitur/halaman-beranda` (branch tambahan jika disetujui PM)
 - `perbaikan/validasi-upload`
 - `dokumen/srs`
 
 Jika branch tugas sudah pernah dibuat, jangan membuat ulang. Pindah ke branch tersebut dan sinkronkan:
 
 ```bash
-git switch fitur/nama-fitur
+git switch feature/nama-branch
 git pull
 ```
 
@@ -92,7 +94,7 @@ Tambahkan hanya file yang memang menjadi bagian tugas (hindari `git add .` secar
 ```bash
 git add path/file-1 path/file-2
 git commit -m "fitur: menambahkan halaman profil sekolah"
-git push -u origin fitur/nama-fitur
+git push -u origin feature/nama-branch
 ```
 
 ### Standar Pesan Commit

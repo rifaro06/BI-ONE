@@ -1,0 +1,108 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, LogIn } from 'lucide-react';
+import { dashboardPathForRole, useAuth } from '../../context/AuthContext';
+import { extractErrorMessage } from '../../services/apiClient';
+
+export function LoginPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ email: '', password: '' });
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setError('');
+    try {
+      const user = await login(form);
+      navigate(dashboardPathForRole(user.role), { replace: true });
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Email atau kata sandi tidak sesuai.'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
+      <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:grid-cols-12">
+        <div className="flex flex-col justify-between bg-sky-800 p-8 text-white lg:col-span-5">
+          <div>
+            <Link to="/" className="inline-flex items-center gap-2 text-xs font-semibold text-sky-100 hover:text-white">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Kembali ke Beranda
+            </Link>
+            <h1 className="mt-6 text-2xl font-extrabold">Portal Terpadu BI ONE</h1>
+            <p className="mt-2 text-sm leading-relaxed text-sky-100">
+              Masuk sesuai akun Anda untuk mengakses dashboard Calon Siswa PPDB, Dewan Guru, atau Administrator SMP &amp; SMK Bina Ikhwani Bogor.
+            </p>
+          </div>
+          <p className="mt-8 text-xs text-sky-200">
+            Calon siswa baru yang belum memiliki akun dapat melakukan registrasi mandiri terlebih dahulu.
+          </p>
+        </div>
+
+        <div className="p-6 sm:p-10 lg:col-span-7">
+          <h2 className="text-2xl font-bold text-slate-900">Masuk ke Akun</h2>
+          <p className="mt-1 text-sm text-slate-600">Gunakan email dan kata sandi terdaftar.</p>
+
+          {error ? (
+            <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+              {error}
+            </div>
+          ) : null}
+
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div>
+              <label htmlFor="login-email" className="block text-sm font-semibold text-slate-800">
+                Alamat Email
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                required
+                value={form.email}
+                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                placeholder="nama@email.com"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 px-3.5 text-sm text-slate-900"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="login-password" className="block text-sm font-semibold text-slate-800">
+                Kata Sandi
+              </label>
+              <input
+                id="login-password"
+                type="password"
+                required
+                value={form.password}
+                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                placeholder="Masukkan kata sandi"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 px-3.5 text-sm text-slate-900"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-3 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              {submitting ? 'Memeriksa Akun...' : 'Masuk ke Portal'}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-slate-600">
+            Calon peserta didik baru?{' '}
+            <Link to="/daftar" className="font-semibold text-emerald-700 hover:underline">
+              Registrasi Akun PPDB
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
