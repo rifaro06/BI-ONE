@@ -1,0 +1,49 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Dependencies
+/node_modules
+/vendor
+backend/vendor/
+backend/node_modules/
+frontend/node_modules/
+
+# Build & Cache
+frontend/dist/
+frontend/dist-ssr/
+backend/public/build/
+backend/public/hot
+backend/bootstrap/cache/*.php
+!backend/bootstrap/cache/.gitignore
+
+# Database & Private Storage
+*.sqlite
+*.sqlite3
+backend/database/*.sqlite
+backend/storage/*.key
+backend/storage/app/private/*
+!backend/storage/app/private/.gitignore
+backend/storage/app/public/*
+!backend/storage/app/public/.gitignore
+!backend/storage/app/public/seed/
+!backend/storage/app/public/seed/*.png
+backend/storage/logs/*.log
+!backend/storage/logs/.gitignore
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
