@@ -115,15 +115,14 @@ export function AppRouter() {
           </Route>
 
           <Route
-            path="/guru"
+            path="/guru/dashboard"
             element={
               <RequireRole role="teacher">
                 <DashboardLayout portalTitle="Portal Dewan Guru" navItems={TEACHER_NAV} />
               </RequireRole>
             }
           >
-            <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<TeacherDashboardPage />} />
+            <Route index element={<TeacherDashboardPage />} />
           </Route>
 
           <Route
