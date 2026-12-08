@@ -38,7 +38,9 @@ Menjaga agar seluruh keluaran antarmuka, teks halaman, struktur kode, keamanan, 
 5. Validasi setiap unggahan berkas (ekstensi, tipe MIME, ukuran, dan penamaan aman) serta simpan dokumen sensitif di penyimpanan nonpublik.
 6. Dilarang menyimpan `.env`, password, token, private key, kredensial database, atau data pribadi calon siswa di dalam repository maupun seed pengujian.
 
-## 6. Review dan Pengujian
+## 6. Alur Git, Review, dan Pengujian
 
-1. Lakukan pengujian mandiri (lint, build, uji fungsional, responsivitas, dan kasus batas/error) sebelum mengajukan Pull Request.
-2. Setiap perubahan wajib melalui review rekan/Project Manager sesuai aturan pada `CONTRIBUTING.md`.
+1. Sinkronkan branch `main` (`git pull origin main`) dan kerjakan perubahan pada branch resmi masing-masing (`feature/riez-project-integration`, `feature/syahid-frontend`, `feature/noval-backend`, `feature/ikrom-documentation-qa`, `feature/irfan-auth-ppdb`). Jangan bekerja atau melakukan force push langsung ke `main`.
+2. Gunakan pesan commit Bahasa Indonesia yang spesifik (mis. `fitur:`, `desain:`, `perbaikan:`, `basis data:`, `dokumen:`, `pengujian:`, `konfigurasi:`, `refaktor:`) dan koordinasikan perubahan file lintas modul dengan Project Manager.
+3. Lakukan pengujian mandiri (`php artisan test`, `npm run lint`, `npm run build`, uji fungsional, responsivitas, dan kasus batas/error) sebelum mengajukan Pull Request.
+4. Setiap perubahan wajib melalui review rekan/Project Manager sebelum digabung ke `main`, dan ikuti pedoman kerja otomatis pada `AGENTS.md`.
