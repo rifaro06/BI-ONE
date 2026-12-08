@@ -21,11 +21,11 @@
 
 ## 2. Rencana Pembagian Paket Kontribusi (Disusun Setelah Proyek Selesai — Tahap 07)
 
-Sesuai Master Prompt Bagian 7 dan 10, setiap anggota menerima paket kerja nyata yang mencakup daftar file kepemilikan (tanpa tumpang tindih file antaranggota), tujuan, panduan pemeriksaan/testing, dan instruksi Git (`CONTRIBUTING.md`). Atribusi hanya mencatat pekerjaan yang benar-benar dikerjakan, diperiksa, atau divalidasi oleh masing-masing anggota:
+Sesuai Master Prompt Bagian 7 dan 10, setiap anggota menerima paket kerja nyata yang mencakup daftar file kepemilikan (tanpa tumpang tindih file antaranggota), tujuan, panduan pemeriksaan/testing, dan instruksi Git (`AGENTS.md` & `PANDUAN_PENGEMBANGAN.md`). Atribusi hanya mencatat pekerjaan yang benar-benar dikerjakan, diperiksa, atau divalidasi oleh masing-masing anggota:
 
 | Kelompok | Anggota & Peran | Area Kepemilikan di Paket Kontribusi | Target Branch Awal |
 |---|---|---|---|
-| **1** | **Riez Rafa Roro** *(PM, Arsitektur, Integrasi)* | `CONTRIBUTING.md`, `PANDUAN_PENGEMBANGAN.md`, `README.md`, `docs/keputusan/`, konfigurasi root/env, `frontend/src/router/`, `frontend/src/styles/tokens.css`, komponen & layout bersama (`components/common/`, `components/layout/`), review & integrasi PR. | `feature/riez-project-integration` |
+| **1** | **Riez Rafa Roro** *(PM, Arsitektur, Integrasi)* | `AGENTS.md`, `PANDUAN_PENGEMBANGAN.md`, `README.md`, `docs/keputusan/`, konfigurasi root/env, `frontend/src/router/`, `frontend/src/styles/tokens.css`, komponen & layout bersama (`components/common/`, `components/layout/`), review & integrasi PR. | `feature/riez-project-integration` |
 | **2** | **Syahid Thoriq Abdul Aziz** *(Frontend Website Publik)* | Halaman publik di `frontend/src/pages/public/` (Beranda, Profil SMP/SMK, Program, Guru, Fasilitas, Kegiatan, Berita, Agenda, Galeri, Kontak, Info PPDB), `publicService.js`, serta uji responsivitas & aksesibilitas publik. | `feature/syahid-frontend` |
 | **3** | **Noval Maulani** *(Backend, Database, API Konten)* | `backend/database/migrations/`, `backend/database/seeders/`, `backend/app/Models/`, `PublicContentController`, `AdminSchoolController`, `AdminTeacherController`, `AdminContentController`, serta test API konten & integrasi database. | `feature/noval-backend` |
 | **4** | **Muhamad Ikrom** *(Analisis, SRS, Dokumentasi, QA)* | `docs/00`–`08` (SRS final, verifikasi status data sekolah, dokumentasi API, panduan pengguna), `tests/` (skenario uji, Postman collection, laporan hasil QA & validasi konten sekolah). | `feature/ikrom-documentation-qa` |

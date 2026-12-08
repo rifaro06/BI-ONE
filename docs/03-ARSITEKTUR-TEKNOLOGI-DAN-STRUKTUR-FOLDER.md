@@ -53,7 +53,7 @@ Struktur disiapkan sesuai Master Prompt Bagian 10 (satu workspace utama yang kel
 
 ```text
 BI-ONE/
-├── CONTRIBUTING.md
+├── AGENTS.md
 ├── PANDUAN_PENGEMBANGAN.md
 ├── README.md                          # Dibuat pada Tahap 07 Finalisasi
 ├── docs/                              # Dokumentasi analisis, arsitektur, API, & QA

@@ -46,7 +46,7 @@ BI-ONE/
 ├── design-assets/      # Aset visual referensi proyek
 ├── tests/              # Laporan pengujian & skenario QA
 ├── contrib-packages/   # Paket pembagian kerja terstruktur untuk 5 anggota tim
-├── CONTRIBUTING.md
+├── AGENTS.md
 ├── PANDUAN_PENGEMBANGAN.md
 └── FINAL-ACCEPTANCE-TEST.md
 ```
@@ -157,7 +157,7 @@ Koordinasi pengerjaan dan kepemilikan file antaranggota diatur agar tidak terjad
 
 ## Panduan Git & Aturan Kontribusi
 
-Seluruh anggota wajib mengikuti [CONTRIBUTING.md](CONTRIBUTING.md) dan [PANDUAN_PENGEMBANGAN.md](PANDUAN_PENGEMBANGAN.md):
+Seluruh anggota wajib mengikuti [AGENTS.md](AGENTS.md) dan [PANDUAN_PENGEMBANGAN.md](PANDUAN_PENGEMBANGAN.md):
 - Selalu sinkronkan branch `main` (`git pull origin main`) sebelum memulai tugas.
 - **Jangan bekerja atau push langsung ke `main`**. Gunakan branch masing-masing (seperti `feature/riez-project-integration`, `feature/syahid-frontend`, `feature/noval-backend`, `feature/ikrom-documentation-qa`, `feature/irfan-auth-ppdb`) dan ajukan Pull Request untuk direview.
 - Gunakan pesan commit Bahasa Indonesia yang spesifik (mis. `fitur: ...`, `perbaikan: ...`, `dokumen: ...`).
@@ -186,7 +186,7 @@ Pastikan juga `git status` bersih dari file sementara, log, atau `.env` sebelum 
 
 ## Dokumentasi Lanjutan
 
-- [Panduan Kontribusi Tim](CONTRIBUTING.md)
+- [Instruksi Proyek Otomatis (AGENTS.md)](AGENTS.md)
 - [Panduan Standar Pengembangan](PANDUAN_PENGEMBANGAN.md)
 - [Indeks Paket Kontribusi 5 Anggota](contrib-packages/README.md)
 - [Inventaris & Status Verifikasi Data](docs/00-INVENTARIS-DAN-STATUS-DATA.md)

@@ -7,12 +7,12 @@
 Mengelola struktur aplikasi monorepo, konfigurasi lingkungan proyek, routing utama, design system, komponen & layout bersama, review Pull Request anggota lain, serta kontrol kualitas integrasi akhir.
 
 ## Modul Tanggung Jawab
-- Fondasi proyek & konfigurasi (`README.md`, `CONTRIBUTING.md`, `PANDUAN_PENGEMBANGAN.md`, `.gitignore`, config build/proxy).
+- Fondasi proyek & konfigurasi (`README.md`, `AGENTS.md`, `PANDUAN_PENGEMBANGAN.md`, `.gitignore`, config build/proxy).
 - Design tokens & komponen bersama frontend.
 - Routing terpadu & pengendalian merge PR.
 
 ## File yang Menjadi Tanggung Jawab
-- `README.md`, `CONTRIBUTING.md`, `PANDUAN_PENGEMBANGAN.md`, `.gitignore`
+- `README.md`, `AGENTS.md`, `PANDUAN_PENGEMBANGAN.md`, `.gitignore`
 - `backend/bootstrap/app.php`, `backend/routes/api.php`, `backend/.env.example`, `backend/phpunit.xml`
 - `frontend/index.html`, `frontend/vite.config.js`, `frontend/package.json`
 - `frontend/src/styles/tokens.css`, `frontend/src/index.css`
@@ -39,7 +39,7 @@ Seluruh modul terintegrasi tanpa konflik route/token/layout, tidak ada bug kriti
 git switch main
 git pull origin main
 git switch -c feature/riez-project-integration
-git add README.md CONTRIBUTING.md PANDUAN_PENGEMBANGAN.md frontend/src/router frontend/src/components
+git add README.md AGENTS.md PANDUAN_PENGEMBANGAN.md frontend/src/router frontend/src/components
 git commit -m "konfigurasi: merapikan fondasi arsitektur, layout bersama, dan routing BI ONE"
 git push -u origin feature/riez-project-integration
 ```

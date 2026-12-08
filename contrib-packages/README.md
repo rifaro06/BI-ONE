@@ -5,7 +5,7 @@ Folder ini berisi pembagian paket kontribusi untuk kelima anggota tim **BI ONE**
 ## Aturan Utama Kontribusi
 1. Setiap paket memuat area modul dan daftar file yang **tidak tumpang tindih** dengan anggota lain.
 2. Kontribusi di GitHub harus mencerminkan pekerjaan, pemeriksaan, perbaikan, atau pengujian yang **benar-benar dilakukan** oleh masing-masing anggota. Jangan membuat atribusi penulis kode atau riwayat Git palsu.
-3. Sebelum mengubah atau mengirim file ke GitHub, ikuti seluruh ketentuan pada [CONTRIBUTING.md](../CONTRIBUTING.md) dan [PANDUAN_PENGEMBANGAN.md](../PANDUAN_PENGEMBANGAN.md).
+3. Sebelum mengubah atau mengirim file ke GitHub, ikuti seluruh ketentuan pada [AGENTS.md](../AGENTS.md) dan [PANDUAN_PENGEMBANGAN.md](../PANDUAN_PENGEMBANGAN.md).
 4. Jangan menyebut alat bantu internal dalam pesan commit, Pull Request, maupun dokumentasi publik.
 
 ## Indeks Paket Anggota
