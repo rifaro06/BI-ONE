@@ -94,6 +94,10 @@ export const ppdbService = {
 };
 
 export const teacherService = {
+  async getDashboard() {
+    const { data } = await apiClient.get('/teacher/dashboard');
+    return data.data;
+  },
   async getProfile() {
     const { data } = await apiClient.get('/teacher/profile');
     return data.data;

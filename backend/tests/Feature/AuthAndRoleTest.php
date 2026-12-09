@@ -50,7 +50,15 @@ class AuthAndRoleTest extends TestCase
             ->assertForbidden();
 
         $this->actingAs($student, 'sanctum')
+            ->getJson('/api/v1/teacher/dashboard')
+            ->assertForbidden();
+
+        $this->actingAs($student, 'sanctum')
             ->getJson('/api/v1/teacher/profile')
+            ->assertForbidden();
+
+        $this->actingAs($student, 'sanctum')
+            ->getJson('/api/v1/admin/news')
             ->assertForbidden();
 
         $this->actingAs($teacher, 'sanctum')
@@ -60,6 +68,39 @@ class AuthAndRoleTest extends TestCase
         $this->actingAs($teacher, 'sanctum')
             ->getJson('/api/v1/admin/dashboard')
             ->assertForbidden();
+
+        $this->actingAs($teacher, 'sanctum')
+            ->getJson('/api/v1/admin/ppdb/registrations')
+            ->assertForbidden();
+
+        $this->actingAs($teacher, 'sanctum')
+            ->getJson('/api/v1/admin/teachers')
+            ->assertForbidden();
+
+        $this->actingAs($teacher, 'sanctum')
+            ->getJson('/api/v1/teacher/dashboard')
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->actingAs($teacher, 'sanctum')
+            ->getJson('/api/v1/admin/news')
+            ->assertOk();
+
+        $this->actingAs($teacher, 'sanctum')
+            ->getJson('/api/v1/admin/events')
+            ->assertOk();
+
+        $this->actingAs($teacher, 'sanctum')
+            ->getJson('/api/v1/admin/galleries')
+            ->assertOk();
+
+        $this->actingAs($teacher, 'sanctum')
+            ->getJson('/api/v1/admin/school-profiles')
+            ->assertOk();
+
+        $this->actingAs($teacher, 'sanctum')
+            ->getJson('/api/v1/admin/majors')
+            ->assertOk();
 
         $this->actingAs($admin, 'sanctum')
             ->getJson('/api/v1/admin/dashboard')

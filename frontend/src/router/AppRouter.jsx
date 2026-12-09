@@ -33,6 +33,7 @@ import { PpdbDocumentsPage } from '../pages/student/PpdbDocumentsPage';
 import { StudentAnnouncementPage } from '../pages/student/StudentAnnouncementPage';
 import { AccountProfilePage } from '../pages/student/AccountProfilePage';
 import { TeacherDashboardPage } from '../pages/teacher/TeacherDashboardPage';
+import { TeacherOverviewPage } from '../pages/teacher/TeacherOverviewPage';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
 import { AdminPpdbListPage } from '../pages/admin/AdminPpdbListPage';
 import { AdminPpdbDetailPage } from '../pages/admin/AdminPpdbDetailPage';
@@ -63,7 +64,10 @@ const STUDENT_NAV = [
 ];
 
 const TEACHER_NAV = [
-  { to: '/guru/dashboard', label: 'Profil Guru Saya', icon: User, end: true },
+  { to: '/guru/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: '/guru/konten', label: 'Berita, Agenda & Galeri', icon: Newspaper },
+  { to: '/guru/sekolah', label: 'Profil SMP/SMK & Jurusan', icon: Building2 },
+  { to: '/guru/profil', label: 'Profil Guru Saya', icon: User },
 ];
 
 const ADMIN_NAV = [
@@ -115,14 +119,16 @@ export function AppRouter() {
           </Route>
 
           <Route
-            path="/guru/dashboard"
             element={
               <RequireRole role="teacher">
                 <DashboardLayout portalTitle="Portal Dewan Guru" navItems={TEACHER_NAV} />
               </RequireRole>
             }
           >
-            <Route index element={<TeacherDashboardPage />} />
+            <Route path="/guru/dashboard" element={<TeacherOverviewPage />} />
+            <Route path="/guru/konten" element={<AdminContentPage />} />
+            <Route path="/guru/sekolah" element={<AdminSchoolPage />} />
+            <Route path="/guru/profil" element={<TeacherDashboardPage />} />
           </Route>
 
           <Route

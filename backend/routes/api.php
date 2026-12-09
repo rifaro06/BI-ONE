@@ -56,6 +56,7 @@ Route::prefix('v1')->group(function () {
     Route::prefix('teacher')
         ->middleware(['auth:sanctum', 'role:teacher'])
         ->group(function () {
+            Route::get('/dashboard', [TeacherProfileController::class, 'dashboard']);
             Route::get('/profile', [TeacherProfileController::class, 'show']);
             Route::post('/profile', [TeacherProfileController::class, 'update']);
             Route::put('/profile', [TeacherProfileController::class, 'update']);
@@ -72,6 +73,15 @@ Route::prefix('v1')->group(function () {
             Route::patch('/ppdb/documents/{documentId}/verify', [AdminPpdbController::class, 'verifyDocument']);
             Route::patch('/ppdb/registrations/{id}/status', [AdminPpdbController::class, 'updateStatus']);
 
+            Route::get('/teachers', [AdminTeacherController::class, 'index']);
+            Route::post('/teachers', [AdminTeacherController::class, 'store']);
+            Route::put('/teachers/{id}', [AdminTeacherController::class, 'update']);
+            Route::delete('/teachers/{id}', [AdminTeacherController::class, 'destroy']);
+        });
+
+    Route::prefix('admin')
+        ->middleware(['auth:sanctum', 'role:admin,teacher'])
+        ->group(function () {
             Route::get('/school-profiles', [AdminSchoolController::class, 'profiles']);
             Route::put('/school-profiles/{id}', [AdminSchoolController::class, 'updateProfile']);
 
@@ -84,11 +94,6 @@ Route::prefix('v1')->group(function () {
             Route::post('/facilities', [AdminSchoolController::class, 'storeFacility']);
             Route::put('/facilities/{id}', [AdminSchoolController::class, 'updateFacility']);
             Route::delete('/facilities/{id}', [AdminSchoolController::class, 'destroyFacility']);
-
-            Route::get('/teachers', [AdminTeacherController::class, 'index']);
-            Route::post('/teachers', [AdminTeacherController::class, 'store']);
-            Route::put('/teachers/{id}', [AdminTeacherController::class, 'update']);
-            Route::delete('/teachers/{id}', [AdminTeacherController::class, 'destroy']);
 
             Route::get('/news', [AdminContentController::class, 'newsIndex']);
             Route::post('/news', [AdminContentController::class, 'newsStore']);
