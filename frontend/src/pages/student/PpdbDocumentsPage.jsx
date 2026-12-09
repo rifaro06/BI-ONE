@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, Upload } from 'lucide-react';
 import { ppdbService } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, fetchAuthorizedBlobUrl } from '../../services/apiClient';
 import { ErrorState, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
+import { PpdbWhatsappReminder } from '../../components/student/PpdbWhatsappReminder';
 
 export function PpdbDocumentsPage() {
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploadingType, setUploadingType] = useState('');
@@ -147,6 +150,12 @@ export function PpdbDocumentsPage() {
               </div>
             );
           })}
+
+          <PpdbWhatsappReminder
+            registration={reg}
+            user={user}
+            profiles={data?.school_profiles || []}
+          />
         </div>
       ) : null}
     </div>

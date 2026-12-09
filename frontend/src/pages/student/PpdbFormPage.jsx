@@ -5,6 +5,7 @@ import { ppdbService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
 import { ConfirmModal, ErrorState, LoadingState, StatusBadge } from '../../components/common/UI';
+import { PpdbWhatsappReminder } from '../../components/student/PpdbWhatsappReminder';
 
 export function PpdbFormPage() {
   const { user } = useAuth();
@@ -285,6 +286,8 @@ export function PpdbFormPage() {
           </p>
         )}
       </form>
+
+      <PpdbWhatsappReminder registration={existingReg} user={user} profiles={profiles} />
 
       <ConfirmModal
         open={confirmOpen}

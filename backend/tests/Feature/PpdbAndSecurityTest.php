@@ -105,8 +105,27 @@ class PpdbAndSecurityTest extends TestCase
 
         $submit->assertOk()
             ->assertJsonPath('data.status', 'Menunggu Verifikasi');
+        $this->assertNotEmpty($submit->json('data.school_profile.phone'));
         $regId = $submit->json('data.id');
         $this->assertStringStartsWith('PPDB-', $submit->json('data.registration_number'));
+
+        $this->actingAs($studentA, 'sanctum')
+            ->getJson('/api/v1/ppdb/my-registration')
+            ->assertOk()
+            ->assertJsonPath('data.registration.school_profile.phone', $smk->phone);
+
+        // Pembaruan nomor WhatsApp/telepon sekolah oleh admin langsung terlihat pada data PPDB siswa
+        $this->actingAs($admin, 'sanctum')
+            ->putJson("/api/v1/admin/school-profiles/{$smk->id}", [
+                'school_name' => $smk->school_name,
+                'phone' => '0812-3344-5566',
+                'verification_status' => $smk->verification_status,
+            ])->assertOk();
+
+        $this->actingAs($studentA, 'sanctum')
+            ->getJson('/api/v1/ppdb/my-registration')
+            ->assertOk()
+            ->assertJsonPath('data.registration.school_profile.phone', '0812-3344-5566');
 
         // Anti-IDOR: Siswa B tidak boleh mengakses dokumen Siswa A
         $this->actingAs($studentB, 'sanctum')

@@ -4,6 +4,7 @@ import { ppdbService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useAsyncFetch } from '../../hooks/useAsyncFetch';
 import { ErrorState, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
+import { PpdbWhatsappReminder } from '../../components/student/PpdbWhatsappReminder';
 
 export function StudentDashboardPage() {
   const { user } = useAuth();
@@ -90,6 +91,8 @@ export function StudentDashboardPage() {
           </Link>
         </div>
       </div>
+
+      <PpdbWhatsappReminder registration={reg} user={user} profiles={payload?.school_profiles || []} />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <section className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7">

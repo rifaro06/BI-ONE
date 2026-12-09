@@ -122,11 +122,24 @@ export function AdminSchoolPage() {
               placeholder="Nama Sekolah"
               className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-sm font-semibold"
             />
-            <div className="grid grid-cols-2 gap-2">
-              <input value={p.npsn || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, npsn: e.target.value } : x))} placeholder="NPSN" className="min-h-10 rounded-xl border border-slate-300 px-3 text-xs" />
-              <input value={p.principal_name || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, principal_name: e.target.value } : x))} placeholder="Kepala Sekolah" className="min-h-10 rounded-xl border border-slate-300 px-3 text-xs" />
-              <input value={p.phone || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, phone: e.target.value } : x))} placeholder="Telepon" className="min-h-10 rounded-xl border border-slate-300 px-3 text-xs" />
-              <input value={p.email || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, email: e.target.value } : x))} placeholder="Email" className="min-h-10 rounded-xl border border-slate-300 px-3 text-xs" />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor={`npsn-${p.id}`} className="block text-xs font-semibold text-slate-700">NPSN</label>
+                <input id={`npsn-${p.id}`} value={p.npsn || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, npsn: e.target.value } : x))} placeholder="NPSN" className="mt-1 min-h-10 w-full rounded-xl border border-slate-300 px-3 text-xs" />
+              </div>
+              <div>
+                <label htmlFor={`principal-${p.id}`} className="block text-xs font-semibold text-slate-700">Kepala Sekolah</label>
+                <input id={`principal-${p.id}`} value={p.principal_name || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, principal_name: e.target.value } : x))} placeholder="Kepala Sekolah" className="mt-1 min-h-10 w-full rounded-xl border border-slate-300 px-3 text-xs" />
+              </div>
+              <div>
+                <label htmlFor={`phone-${p.id}`} className="block text-xs font-semibold text-slate-700">No. WhatsApp Admin PPDB / Telepon</label>
+                <input id={`phone-${p.id}`} value={p.phone || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, phone: e.target.value } : x))} placeholder="08xx-xxxx-xxxx" className="mt-1 min-h-10 w-full rounded-xl border border-slate-300 px-3 text-xs" />
+                <p className="mt-1 text-[11px] text-slate-500">Digunakan sebagai tujuan pengingat WhatsApp PPDB &amp; halaman Kontak.</p>
+              </div>
+              <div>
+                <label htmlFor={`email-${p.id}`} className="block text-xs font-semibold text-slate-700">Email Resmi Unit</label>
+                <input id={`email-${p.id}`} type="email" value={p.email || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, email: e.target.value } : x))} placeholder="Email" className="mt-1 min-h-10 w-full rounded-xl border border-slate-300 px-3 text-xs" />
+              </div>
             </div>
             <textarea rows={2} value={p.vision || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, vision: e.target.value } : x))} placeholder="Visi" className="w-full rounded-xl border border-slate-300 p-2.5 text-xs" />
             <textarea rows={3} value={p.mission || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, mission: e.target.value } : x))} placeholder="Misi (pisahkan per baris)" className="w-full rounded-xl border border-slate-300 p-2.5 text-xs" />

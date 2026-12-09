@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Printer } from 'lucide-react';
 import { ppdbService } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { EmptyState, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
+import { PpdbWhatsappReminder } from '../../components/student/PpdbWhatsappReminder';
 
 export function StudentAnnouncementPage() {
+  const { user } = useAuth();
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -76,6 +79,8 @@ export function StudentAnnouncementPage() {
           </ul>
         </div>
       </div>
+
+      <PpdbWhatsappReminder registration={summary} user={user} />
     </div>
   );
 }
