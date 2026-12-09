@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Eye, XCircle } from 'lucide-react';
 import { adminService } from '../../services/api';
-import { extractErrorMessage, fetchAuthorizedBlobUrl } from '../../services/apiClient';
-import { ErrorState, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
+import { extractErrorMessage, extractFieldErrors, fetchAuthorizedBlobUrl } from '../../services/apiClient';
+import { ErrorState, FieldError, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
+import { getFieldError, inputBorderClass, withoutFieldError } from '../../utils/formValidation';
 
 export function AdminPpdbDetailPage() {
   const { id } = useParams();
@@ -15,6 +16,7 @@ export function AdminPpdbDetailPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [feedback, setFeedback] = useState('');
 
   const load = useCallback(async () => {
@@ -63,6 +65,7 @@ export function AdminPpdbDetailPage() {
     e.preventDefault();
     setSaving(true);
     setError('');
+    setFieldErrors({});
     setFeedback('');
     try {
       const res = await adminService.updateRegistrationStatus(id, {
@@ -74,6 +77,7 @@ export function AdminPpdbDetailPage() {
       setFeedback(res.message);
     } catch (err) {
       setError(extractErrorMessage(err));
+      setFieldErrors(extractFieldErrors(err));
     } finally {
       setSaving(false);
     }
@@ -165,21 +169,43 @@ export function AdminPpdbDetailPage() {
         </div>
 
         <div className="space-y-6 lg:col-span-5">
-          <form onSubmit={submitStatus} className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+          <form noValidate onSubmit={submitStatus} className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
             <h2 className="text-lg font-bold text-slate-900">Keputusan Status Pendaftaran</h2>
             <div>
               <label htmlFor="admin-status" className="block text-sm font-semibold text-slate-800">Status Seleksi</label>
-              <select id="admin-status" value={statusValue} onChange={(e) => setStatusValue(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm">
+              <select
+                id="admin-status"
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'status'))}
+                value={statusValue}
+                onChange={(e) => {
+                  setStatusValue(e.target.value);
+                  setFieldErrors((prev) => withoutFieldError(prev, 'status'));
+                }}
+                className={`mt-1 min-h-11 w-full rounded-xl border bg-white px-3 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'status')))}`}
+              >
                 <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
                 <option value="Perlu Perbaikan">Perlu Perbaikan</option>
                 <option value="Sedang Diproses">Sedang Diproses</option>
                 <option value="Diterima">Diterima</option>
                 <option value="Ditolak">Ditolak</option>
               </select>
+              <FieldError message={getFieldError(fieldErrors, 'status')} />
             </div>
             <div>
               <label htmlFor="admin-notes" className="block text-sm font-semibold text-slate-800">Catatan untuk Calon Siswa</label>
-              <textarea id="admin-notes" rows={3} value={statusNotes} onChange={(e) => setStatusNotes(e.target.value)} placeholder="Mis. berkas lengkap, silakan tunggu pengumuman..." className="mt-1 w-full rounded-xl border border-slate-300 p-3 text-sm" />
+              <textarea
+                id="admin-notes"
+                rows={3}
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'notes'))}
+                value={statusNotes}
+                onChange={(e) => {
+                  setStatusNotes(e.target.value);
+                  setFieldErrors((prev) => withoutFieldError(prev, 'notes'));
+                }}
+                placeholder="Mis. berkas lengkap, silakan tunggu pengumuman..."
+                className={`mt-1 w-full rounded-xl border p-3 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'notes')))}`}
+              />
+              <FieldError message={getFieldError(fieldErrors, 'notes')} />
             </div>
             <button type="submit" disabled={saving} className="min-h-11 w-full rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60">
               {saving ? 'Menyimpan...' : 'Perbarui Status Pendaftaran'}

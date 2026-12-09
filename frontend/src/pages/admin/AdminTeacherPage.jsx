@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Trash2, UserPlus } from 'lucide-react';
 import { adminService } from '../../services/api';
-import { extractErrorMessage } from '../../services/apiClient';
-import { ConfirmModal, ErrorState, LoadingState, StatusBadge } from '../../components/common/UI';
+import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
+import { ConfirmModal, ErrorState, FieldError, LoadingState, StatusBadge } from '../../components/common/UI';
+import { getFieldError, inputBorderClass, isValidEmail, validateRules, withoutFieldError } from '../../utils/formValidation';
 
 export function AdminTeacherPage() {
   const [teachers, setTeachers] = useState([]);
@@ -20,6 +21,7 @@ export function AdminTeacherPage() {
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [feedback, setFeedback] = useState('');
 
   const load = async () => {
@@ -42,6 +44,29 @@ export function AdminTeacherPage() {
     e.preventDefault();
     setError('');
     setFeedback('');
+
+    const { valid, errors } = validateRules({
+      name: () => (!form.name.trim() ? 'Nama lengkap & gelar guru wajib diisi.' : ''),
+      position: () => (!form.position.trim() ? 'Jabatan guru wajib diisi.' : ''),
+      account_email: () => {
+        if (!form.create_account) return '';
+        if (!form.account_email.trim()) return 'Email akun guru wajib diisi.';
+        if (!isValidEmail(form.account_email)) return 'Format email akun guru tidak valid.';
+        return '';
+      },
+      account_password: () => {
+        if (!form.create_account || !form.account_password) return '';
+        if (form.account_password.length < 8) return 'Kata sandi minimal 8 karakter.';
+        return '';
+      },
+    });
+
+    if (!valid) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    setFieldErrors({});
     try {
       const fd = new FormData();
       fd.append('name', form.name);
@@ -72,6 +97,7 @@ export function AdminTeacherPage() {
       await load();
     } catch (err) {
       setError(extractErrorMessage(err));
+      setFieldErrors(extractFieldErrors(err));
     }
   };
 
@@ -101,12 +127,24 @@ export function AdminTeacherPage() {
       {feedback ? <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-900">{feedback}</div> : null}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <form onSubmit={handleCreate} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
+        <form noValidate onSubmit={handleCreate} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
           <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
             <UserPlus className="h-5 w-5 text-sky-700" />
             Tambah Guru Baru
           </h2>
-          <input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="Nama lengkap & gelar" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
+          <div>
+            <input
+              aria-invalid={Boolean(getFieldError(fieldErrors, 'name'))}
+              value={form.name}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, name: e.target.value }));
+                setFieldErrors((prev) => withoutFieldError(prev, 'name'));
+              }}
+              placeholder="Nama lengkap & gelar"
+              className={`min-h-10 w-full rounded-xl border px-3 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'name')))}`}
+            />
+            <FieldError message={getFieldError(fieldErrors, 'name')} />
+          </div>
           <div className="grid grid-cols-2 gap-2">
             <select value={form.unit_scope} onChange={(e) => setForm((f) => ({ ...f, unit_scope: e.target.value }))} className="min-h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold">
               <option value="UMUM">Unit: SMP &amp; SMK</option>
@@ -118,18 +156,63 @@ export function AdminTeacherPage() {
               <option value="inactive">Status: Nonaktif</option>
             </select>
           </div>
-          <input required value={form.position} onChange={(e) => setForm((f) => ({ ...f, position: e.target.value }))} placeholder="Jabatan (mis. Guru Matematika)" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
+          <div>
+            <input
+              aria-invalid={Boolean(getFieldError(fieldErrors, 'position'))}
+              value={form.position}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, position: e.target.value }));
+                setFieldErrors((prev) => withoutFieldError(prev, 'position'));
+              }}
+              placeholder="Jabatan (mis. Guru Matematika)"
+              className={`min-h-10 w-full rounded-xl border px-3 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'position')))}`}
+            />
+            <FieldError message={getFieldError(fieldErrors, 'position')} />
+          </div>
           <input value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))} placeholder="Bidang ajar" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
           <input value={form.education} onChange={(e) => setForm((f) => ({ ...f, education: e.target.value }))} placeholder="Pendidikan terakhir" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
 
           <label className="flex items-center gap-2 pt-2 text-xs font-semibold text-slate-800">
-            <input type="checkbox" checked={form.create_account} onChange={(e) => setForm((f) => ({ ...f, create_account: e.target.checked }))} />
+            <input
+              type="checkbox"
+              checked={form.create_account}
+              onChange={(e) => {
+                setForm((f) => ({ ...f, create_account: e.target.checked }));
+                setFieldErrors((prev) => withoutFieldError(withoutFieldError(prev, 'account_email'), 'account_password'));
+              }}
+            />
             Sekaligus buat akun login Guru
           </label>
           {form.create_account ? (
             <div className="space-y-2 rounded-xl bg-slate-50 p-3">
-              <input type="email" required value={form.account_email} onChange={(e) => setForm((f) => ({ ...f, account_email: e.target.value }))} placeholder="Email akun guru" className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs" />
-              <input type="password" value={form.account_password} onChange={(e) => setForm((f) => ({ ...f, account_password: e.target.value }))} placeholder="Password (kosongkan untuk acak otomatis)" className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs" />
+              <div>
+                <input
+                  type="email"
+                  aria-invalid={Boolean(getFieldError(fieldErrors, 'account_email'))}
+                  value={form.account_email}
+                  onChange={(e) => {
+                    setForm((f) => ({ ...f, account_email: e.target.value }));
+                    setFieldErrors((prev) => withoutFieldError(prev, 'account_email'));
+                  }}
+                  placeholder="Email akun guru"
+                  className={`min-h-10 w-full rounded-lg border bg-white px-3 text-xs ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'account_email')))}`}
+                />
+                <FieldError message={getFieldError(fieldErrors, 'account_email')} />
+              </div>
+              <div>
+                <input
+                  type="password"
+                  aria-invalid={Boolean(getFieldError(fieldErrors, 'account_password'))}
+                  value={form.account_password}
+                  onChange={(e) => {
+                    setForm((f) => ({ ...f, account_password: e.target.value }));
+                    setFieldErrors((prev) => withoutFieldError(prev, 'account_password'));
+                  }}
+                  placeholder="Password (kosongkan untuk acak otomatis)"
+                  className={`min-h-10 w-full rounded-lg border bg-white px-3 text-xs ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'account_password')))}`}
+                />
+                <FieldError message={getFieldError(fieldErrors, 'account_password')} />
+              </div>
             </div>
           ) : null}
 

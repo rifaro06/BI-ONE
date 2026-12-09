@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { adminService } from '../../services/api';
-import { extractErrorMessage } from '../../services/apiClient';
-import { ConfirmModal, ErrorState, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
+import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
+import { ConfirmModal, ErrorState, FieldError, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
+import { getFieldError, inputBorderClass, validateRules, withoutFieldError } from '../../utils/formValidation';
 
 export function AdminContentPage() {
   const [tab, setTab] = useState('news');
@@ -13,6 +14,7 @@ export function AdminContentPage() {
   const [galleries, setGalleries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [feedback, setFeedback] = useState('');
   const [confirmTarget, setConfirmTarget] = useState(null);
 
@@ -55,6 +57,18 @@ export function AdminContentPage() {
     e.preventDefault();
     setError('');
     setFeedback('');
+
+    const { valid, errors } = validateRules({
+      title: () => (!newsForm.title.trim() ? 'Judul berita wajib diisi.' : ''),
+      category: () => (!newsForm.category.trim() ? 'Kategori berita wajib diisi.' : ''),
+      content: () => (!newsForm.content.trim() ? 'Isi berita wajib diisi.' : ''),
+    });
+    if (!valid) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    setFieldErrors({});
     try {
       const fd = new FormData();
       fd.append('title', newsForm.title);
@@ -71,6 +85,7 @@ export function AdminContentPage() {
       await load();
     } catch (err) {
       setError(extractErrorMessage(err));
+      setFieldErrors(extractFieldErrors(err));
     }
   };
 
@@ -78,6 +93,18 @@ export function AdminContentPage() {
     e.preventDefault();
     setError('');
     setFeedback('');
+
+    const { valid, errors } = validateRules({
+      title: () => (!annForm.title.trim() ? 'Judul pengumuman wajib diisi.' : ''),
+      announcement_date: () => (!annForm.announcement_date ? 'Tanggal pengumuman wajib diisi.' : ''),
+      content: () => (!annForm.content.trim() ? 'Isi pengumuman wajib diisi.' : ''),
+    });
+    if (!valid) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    setFieldErrors({});
     try {
       const res = await adminService.createAnnouncement(annForm);
       setAnnForm({ ...annForm, title: '', content: '' });
@@ -85,6 +112,7 @@ export function AdminContentPage() {
       await load();
     } catch (err) {
       setError(extractErrorMessage(err));
+      setFieldErrors(extractFieldErrors(err));
     }
   };
 
@@ -92,6 +120,17 @@ export function AdminContentPage() {
     e.preventDefault();
     setError('');
     setFeedback('');
+
+    const { valid, errors } = validateRules({
+      title: () => (!eventForm.title.trim() ? 'Judul agenda wajib diisi.' : ''),
+      start_date: () => (!eventForm.start_date ? 'Tanggal & waktu agenda wajib diisi.' : ''),
+    });
+    if (!valid) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    setFieldErrors({});
     try {
       const res = await adminService.createEvent(eventForm);
       setEventForm({ title: '', location: '', start_date: '', status: 'upcoming', description: '' });
@@ -99,6 +138,7 @@ export function AdminContentPage() {
       await load();
     } catch (err) {
       setError(extractErrorMessage(err));
+      setFieldErrors(extractFieldErrors(err));
     }
   };
 
@@ -106,6 +146,18 @@ export function AdminContentPage() {
     e.preventDefault();
     setError('');
     setFeedback('');
+
+    const { valid, errors } = validateRules({
+      title: () => (!actForm.title.trim() ? 'Nama kegiatan wajib diisi.' : ''),
+      category: () => (!actForm.category.trim() ? 'Kategori kegiatan wajib diisi.' : ''),
+      activity_date: () => (!actForm.activity_date ? 'Tanggal kegiatan wajib diisi.' : ''),
+    });
+    if (!valid) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    setFieldErrors({});
     try {
       const fd = new FormData();
       Object.entries(actForm).forEach(([k, v]) => fd.append(k, v));
@@ -115,17 +167,25 @@ export function AdminContentPage() {
       await load();
     } catch (err) {
       setError(extractErrorMessage(err));
+      setFieldErrors(extractFieldErrors(err));
     }
   };
 
   const submitGallery = async (e) => {
     e.preventDefault();
-    if (!galFile) {
-      setError('Pilih file foto terlebih dahulu.');
-      return;
-    }
     setError('');
     setFeedback('');
+
+    const { valid, errors } = validateRules({
+      title: () => (!galForm.title.trim() ? 'Judul foto wajib diisi.' : ''),
+      image: () => (!galFile ? 'Pilih file foto terlebih dahulu.' : ''),
+    });
+    if (!valid) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    setFieldErrors({});
     try {
       const fd = new FormData();
       fd.append('title', galForm.title);
@@ -139,6 +199,7 @@ export function AdminContentPage() {
       await load();
     } catch (err) {
       setError(extractErrorMessage(err));
+      setFieldErrors(extractFieldErrors(err));
     }
   };
 
@@ -179,7 +240,11 @@ export function AdminContentPage() {
             <button
               key={t.id}
               type="button"
-              onClick={() => setTab(t.id)}
+              onClick={() => {
+                setTab(t.id);
+                setFieldErrors({});
+                setError('');
+              }}
               className={`min-h-9 rounded-lg px-3.5 text-xs font-semibold ${tab === t.id ? 'bg-sky-700 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
             >
               {t.label}
@@ -193,7 +258,7 @@ export function AdminContentPage() {
 
       {tab === 'news' ? (
         <div className="grid gap-6 lg:grid-cols-12">
-          <form onSubmit={submitNews} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
+          <form noValidate onSubmit={submitNews} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-900">{newsForm.id ? 'Edit Berita' : 'Tambah Berita Baru'}</h2>
               {newsForm.id ? (
@@ -202,16 +267,64 @@ export function AdminContentPage() {
                 </button>
               ) : null}
             </div>
-            <input required value={newsForm.title} onChange={(e) => setNewsForm((f) => ({ ...f, title: e.target.value }))} placeholder="Judul berita" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
+            <div>
+              <input
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'title'))}
+                value={newsForm.title}
+                onChange={(e) => {
+                  setNewsForm((f) => ({ ...f, title: e.target.value }));
+                  setFieldErrors((prev) => withoutFieldError(prev, 'title'));
+                }}
+                placeholder="Judul berita"
+                className={`min-h-10 w-full rounded-xl border px-3 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'title')))}`}
+              />
+              <FieldError message={getFieldError(fieldErrors, 'title')} />
+            </div>
             <div className="grid grid-cols-2 gap-2">
-              <input required value={newsForm.category} onChange={(e) => setNewsForm((f) => ({ ...f, category: e.target.value }))} placeholder="Kategori" className="min-h-10 rounded-xl border border-slate-300 px-3 text-xs" />
+              <div>
+                <input
+                  aria-invalid={Boolean(getFieldError(fieldErrors, 'category'))}
+                  value={newsForm.category}
+                  onChange={(e) => {
+                    setNewsForm((f) => ({ ...f, category: e.target.value }));
+                    setFieldErrors((prev) => withoutFieldError(prev, 'category'));
+                  }}
+                  placeholder="Kategori"
+                  className={`min-h-10 w-full rounded-xl border px-3 text-xs ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'category')))}`}
+                />
+                <FieldError message={getFieldError(fieldErrors, 'category')} />
+              </div>
               <select value={newsForm.status} onChange={(e) => setNewsForm((f) => ({ ...f, status: e.target.value }))} className="min-h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold">
                 <option value="published">Terbitkan Langsung</option>
                 <option value="draft">Simpan Draf</option>
               </select>
             </div>
-            <textarea required rows={4} value={newsForm.content} onChange={(e) => setNewsForm((f) => ({ ...f, content: e.target.value }))} placeholder="Isi lengkap berita..." className="w-full rounded-xl border border-slate-300 p-3 text-xs" />
-            <input type="file" accept=".jpg,.jpeg,.png,.webp" onChange={(e) => setNewsFile(e.target.files?.[0] || null)} className="block w-full text-xs" />
+            <div>
+              <textarea
+                rows={4}
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'content'))}
+                value={newsForm.content}
+                onChange={(e) => {
+                  setNewsForm((f) => ({ ...f, content: e.target.value }));
+                  setFieldErrors((prev) => withoutFieldError(prev, 'content'));
+                }}
+                placeholder="Isi lengkap berita..."
+                className={`w-full rounded-xl border p-3 text-xs ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'content')))}`}
+              />
+              <FieldError message={getFieldError(fieldErrors, 'content')} />
+            </div>
+            <div>
+              <input
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp"
+                onChange={(e) => {
+                  setNewsFile(e.target.files?.[0] || null);
+                  setFieldErrors((prev) => withoutFieldError(prev, 'thumbnail'));
+                }}
+                className="block w-full text-xs"
+              />
+              <FieldError message={getFieldError(fieldErrors, 'thumbnail')} />
+            </div>
             <button type="submit" className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white">
               {newsForm.id ? 'Perbarui Berita' : 'Simpan Berita'}
             </button>
@@ -248,17 +361,54 @@ export function AdminContentPage() {
 
       {tab === 'announcements' ? (
         <div className="grid gap-6 lg:grid-cols-12">
-          <form onSubmit={submitAnn} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
+          <form noValidate onSubmit={submitAnn} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
             <h2 className="text-lg font-bold text-slate-900">Tambah Pengumuman</h2>
-            <input required value={annForm.title} onChange={(e) => setAnnForm((f) => ({ ...f, title: e.target.value }))} placeholder="Judul pengumuman" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
+            <div>
+              <input
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'title'))}
+                value={annForm.title}
+                onChange={(e) => {
+                  setAnnForm((f) => ({ ...f, title: e.target.value }));
+                  setFieldErrors((prev) => withoutFieldError(prev, 'title'));
+                }}
+                placeholder="Judul pengumuman"
+                className={`min-h-10 w-full rounded-xl border px-3 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'title')))}`}
+              />
+              <FieldError message={getFieldError(fieldErrors, 'title')} />
+            </div>
             <div className="grid grid-cols-2 gap-2">
               <select value={annForm.target_audience} onChange={(e) => setAnnForm((f) => ({ ...f, target_audience: e.target.value }))} className="min-h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold">
                 <option value="public">Umum</option>
                 <option value="ppdb">Khusus PPDB</option>
               </select>
-              <input type="date" required value={annForm.announcement_date} onChange={(e) => setAnnForm((f) => ({ ...f, announcement_date: e.target.value }))} className="min-h-10 rounded-xl border border-slate-300 px-3 text-xs" />
+              <div>
+                <input
+                  type="date"
+                  aria-invalid={Boolean(getFieldError(fieldErrors, 'announcement_date'))}
+                  value={annForm.announcement_date}
+                  onChange={(e) => {
+                    setAnnForm((f) => ({ ...f, announcement_date: e.target.value }));
+                    setFieldErrors((prev) => withoutFieldError(prev, 'announcement_date'));
+                  }}
+                  className={`min-h-10 w-full rounded-xl border px-3 text-xs ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'announcement_date')))}`}
+                />
+                <FieldError message={getFieldError(fieldErrors, 'announcement_date')} />
+              </div>
             </div>
-            <textarea required rows={4} value={annForm.content} onChange={(e) => setAnnForm((f) => ({ ...f, content: e.target.value }))} placeholder="Isi pengumuman..." className="w-full rounded-xl border border-slate-300 p-3 text-xs" />
+            <div>
+              <textarea
+                rows={4}
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'content'))}
+                value={annForm.content}
+                onChange={(e) => {
+                  setAnnForm((f) => ({ ...f, content: e.target.value }));
+                  setFieldErrors((prev) => withoutFieldError(prev, 'content'));
+                }}
+                placeholder="Isi pengumuman..."
+                className={`w-full rounded-xl border p-3 text-xs ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'content')))}`}
+              />
+              <FieldError message={getFieldError(fieldErrors, 'content')} />
+            </div>
             <button type="submit" className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white">Terbitkan Pengumuman</button>
           </form>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7 divide-y divide-slate-100">
@@ -277,11 +427,35 @@ export function AdminContentPage() {
 
       {tab === 'events' ? (
         <div className="grid gap-6 lg:grid-cols-12">
-          <form onSubmit={submitEvent} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
+          <form noValidate onSubmit={submitEvent} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
             <h2 className="text-lg font-bold text-slate-900">Tambah Agenda / Event</h2>
-            <input required value={eventForm.title} onChange={(e) => setEventForm((f) => ({ ...f, title: e.target.value }))} placeholder="Judul agenda" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
+            <div>
+              <input
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'title'))}
+                value={eventForm.title}
+                onChange={(e) => {
+                  setEventForm((f) => ({ ...f, title: e.target.value }));
+                  setFieldErrors((prev) => withoutFieldError(prev, 'title'));
+                }}
+                placeholder="Judul agenda"
+                className={`min-h-10 w-full rounded-xl border px-3 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'title')))}`}
+              />
+              <FieldError message={getFieldError(fieldErrors, 'title')} />
+            </div>
             <input value={eventForm.location} onChange={(e) => setEventForm((f) => ({ ...f, location: e.target.value }))} placeholder="Lokasi acara" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
-            <input type="datetime-local" required value={eventForm.start_date} onChange={(e) => setEventForm((f) => ({ ...f, start_date: e.target.value }))} className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-xs" />
+            <div>
+              <input
+                type="datetime-local"
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'start_date'))}
+                value={eventForm.start_date}
+                onChange={(e) => {
+                  setEventForm((f) => ({ ...f, start_date: e.target.value }));
+                  setFieldErrors((prev) => withoutFieldError(prev, 'start_date'));
+                }}
+                className={`min-h-10 w-full rounded-xl border px-3 text-xs ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'start_date')))}`}
+              />
+              <FieldError message={getFieldError(fieldErrors, 'start_date')} />
+            </div>
             <textarea rows={3} value={eventForm.description} onChange={(e) => setEventForm((f) => ({ ...f, description: e.target.value }))} placeholder="Deskripsi acara..." className="w-full rounded-xl border border-slate-300 p-3 text-xs" />
             <button type="submit" className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white">Simpan Agenda</button>
           </form>
@@ -301,12 +475,48 @@ export function AdminContentPage() {
 
       {tab === 'activities' ? (
         <div className="grid gap-6 lg:grid-cols-12">
-          <form onSubmit={submitActivity} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
+          <form noValidate onSubmit={submitActivity} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
             <h2 className="text-lg font-bold text-slate-900">Tambah Kegiatan</h2>
-            <input required value={actForm.title} onChange={(e) => setActForm((f) => ({ ...f, title: e.target.value }))} placeholder="Nama kegiatan" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
+            <div>
+              <input
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'title'))}
+                value={actForm.title}
+                onChange={(e) => {
+                  setActForm((f) => ({ ...f, title: e.target.value }));
+                  setFieldErrors((prev) => withoutFieldError(prev, 'title'));
+                }}
+                placeholder="Nama kegiatan"
+                className={`min-h-10 w-full rounded-xl border px-3 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'title')))}`}
+              />
+              <FieldError message={getFieldError(fieldErrors, 'title')} />
+            </div>
             <div className="grid grid-cols-2 gap-2">
-              <input required value={actForm.category} onChange={(e) => setActForm((f) => ({ ...f, category: e.target.value }))} placeholder="Kategori" className="min-h-10 rounded-xl border border-slate-300 px-3 text-xs" />
-              <input type="date" required value={actForm.activity_date} onChange={(e) => setActForm((f) => ({ ...f, activity_date: e.target.value }))} className="min-h-10 rounded-xl border border-slate-300 px-3 text-xs" />
+              <div>
+                <input
+                  aria-invalid={Boolean(getFieldError(fieldErrors, 'category'))}
+                  value={actForm.category}
+                  onChange={(e) => {
+                    setActForm((f) => ({ ...f, category: e.target.value }));
+                    setFieldErrors((prev) => withoutFieldError(prev, 'category'));
+                  }}
+                  placeholder="Kategori"
+                  className={`min-h-10 w-full rounded-xl border px-3 text-xs ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'category')))}`}
+                />
+                <FieldError message={getFieldError(fieldErrors, 'category')} />
+              </div>
+              <div>
+                <input
+                  type="date"
+                  aria-invalid={Boolean(getFieldError(fieldErrors, 'activity_date'))}
+                  value={actForm.activity_date}
+                  onChange={(e) => {
+                    setActForm((f) => ({ ...f, activity_date: e.target.value }));
+                    setFieldErrors((prev) => withoutFieldError(prev, 'activity_date'));
+                  }}
+                  className={`min-h-10 w-full rounded-xl border px-3 text-xs ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'activity_date')))}`}
+                />
+                <FieldError message={getFieldError(fieldErrors, 'activity_date')} />
+              </div>
             </div>
             <textarea rows={3} value={actForm.description} onChange={(e) => setActForm((f) => ({ ...f, description: e.target.value }))} placeholder="Deskripsi kegiatan..." className="w-full rounded-xl border border-slate-300 p-3 text-xs" />
             <button type="submit" className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white">Simpan Kegiatan</button>
@@ -327,15 +537,39 @@ export function AdminContentPage() {
 
       {tab === 'galleries' ? (
         <div className="grid gap-6 lg:grid-cols-12">
-          <form onSubmit={submitGallery} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
+          <form noValidate onSubmit={submitGallery} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
             <h2 className="text-lg font-bold text-slate-900">Unggah Foto Galeri</h2>
-            <input required value={galForm.title} onChange={(e) => setGalForm((f) => ({ ...f, title: e.target.value }))} placeholder="Judul foto" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
+            <div>
+              <input
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'title'))}
+                value={galForm.title}
+                onChange={(e) => {
+                  setGalForm((f) => ({ ...f, title: e.target.value }));
+                  setFieldErrors((prev) => withoutFieldError(prev, 'title'));
+                }}
+                placeholder="Judul foto"
+                className={`min-h-10 w-full rounded-xl border px-3 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'title')))}`}
+              />
+              <FieldError message={getFieldError(fieldErrors, 'title')} />
+            </div>
             <input value={galForm.caption} onChange={(e) => setGalForm((f) => ({ ...f, caption: e.target.value }))} placeholder="Keterangan singkat" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-xs" />
             <select value={galForm.activity_id} onChange={(e) => setGalForm((f) => ({ ...f, activity_id: e.target.value }))} className="min-h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs">
               <option value="">Terkait Kegiatan (Opsional)</option>
               {activities.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
             </select>
-            <input type="file" required accept=".jpg,.jpeg,.png,.webp" onChange={(e) => setGalFile(e.target.files?.[0] || null)} className="block w-full text-xs" />
+            <div>
+              <input
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp"
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'image'))}
+                onChange={(e) => {
+                  setGalFile(e.target.files?.[0] || null);
+                  setFieldErrors((prev) => withoutFieldError(prev, 'image'));
+                }}
+                className="block w-full text-xs"
+              />
+              <FieldError message={getFieldError(fieldErrors, 'image')} />
+            </div>
             <button type="submit" className="min-h-11 w-full rounded-xl bg-emerald-700 text-sm font-semibold text-white">Unggah ke Galeri</button>
           </form>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7 divide-y divide-slate-100">

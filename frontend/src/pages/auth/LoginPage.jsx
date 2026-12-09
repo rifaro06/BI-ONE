@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, LogIn } from 'lucide-react';
 import { dashboardPathForRole, useAuth } from '../../context/AuthContext';
-import { extractErrorMessage } from '../../services/apiClient';
+import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
+import { FieldError } from '../../components/common/UI';
+import { getFieldError, inputBorderClass, isValidEmail, validateRules, withoutFieldError } from '../../utils/formValidation';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -11,11 +13,28 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitting(true);
     setError('');
+
+    const { valid, errors } = validateRules({
+      email: () => {
+        if (!form.email.trim()) return 'Alamat email wajib diisi.';
+        if (!isValidEmail(form.email)) return 'Format alamat email tidak valid.';
+        return '';
+      },
+      password: () => (!form.password ? 'Kata sandi wajib diisi.' : ''),
+    });
+
+    if (!valid) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    setSubmitting(true);
+    setFieldErrors({});
     try {
       const user = await login({
         email: form.email.trim(),
@@ -24,6 +43,7 @@ export function LoginPage() {
       navigate(dashboardPathForRole(user.role), { replace: true });
     } catch (err) {
       setError(extractErrorMessage(err, 'Email atau kata sandi tidak sesuai.'));
+      setFieldErrors(extractFieldErrors(err));
     } finally {
       setSubmitting(false);
     }
@@ -58,7 +78,7 @@ export function LoginPage() {
             </div>
           ) : null}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form noValidate onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
               <label htmlFor="login-email" className="block text-sm font-semibold text-slate-800">
                 Alamat Email
@@ -67,12 +87,16 @@ export function LoginPage() {
                 id="login-email"
                 type="email"
                 autoComplete="email"
-                required
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'email'))}
                 value={form.email}
-                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                onChange={(e) => {
+                  setForm((f) => ({ ...f, email: e.target.value }));
+                  setFieldErrors((prev) => withoutFieldError(prev, 'email'));
+                }}
                 placeholder="nama@email.com"
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 px-3.5 text-sm text-slate-900"
+                className={`mt-1.5 min-h-11 w-full rounded-xl border px-3.5 text-sm text-slate-900 ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'email')))}`}
               />
+              <FieldError message={getFieldError(fieldErrors, 'email')} />
             </div>
 
             <div>
@@ -84,11 +108,14 @@ export function LoginPage() {
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
-                  required
+                  aria-invalid={Boolean(getFieldError(fieldErrors, 'password'))}
                   value={form.password}
-                  onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                  onChange={(e) => {
+                    setForm((f) => ({ ...f, password: e.target.value }));
+                    setFieldErrors((prev) => withoutFieldError(prev, 'password'));
+                  }}
                   placeholder="Masukkan kata sandi"
-                  className="min-h-11 w-full rounded-xl border border-slate-300 pl-3.5 pr-11 text-sm text-slate-900"
+                  className={`min-h-11 w-full rounded-xl border pl-3.5 pr-11 text-sm text-slate-900 ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'password')))}`}
                 />
                 <button
                   type="button"
@@ -99,6 +126,7 @@ export function LoginPage() {
                   {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                 </button>
               </div>
+              <FieldError message={getFieldError(fieldErrors, 'password')} />
             </div>
 
             <button
