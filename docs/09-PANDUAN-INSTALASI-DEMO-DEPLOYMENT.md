@@ -47,15 +47,27 @@ Selain mode SQLite bawaan pengembangan cepat, proyek kompatibel dengan MySQL/Mar
 
 ---
 
-## 3. Catatan Deployment Produksi
+## 3. Catatan Deployment Produksi & Auto-Deploy GitHub Actions
 
-1. **Backend Laravel:**
-   - Set `APP_ENV=production`, `APP_DEBUG=false`, dan `APP_URL=https://domain-anda`.
-   - Arahkan web server root (Nginx/Apache) ke `backend/public/`. Pastikan `backend/storage/app/private/` berada di luar web root.
-   - Jalankan `php artisan config:cache`, `php artisan route:cache`, `php artisan storage:link`.
-2. **Frontend React:**
-   - Set `VITE_API_BASE_URL=https://api.domain-anda/api/v1` (atau `/api/v1` jika satu domain dengan reverse proxy).
-   - Jalankan `npm run build` dan sajikan isi `frontend/dist/`.
+Proyek ini mendukung pemisahan domain frontend (`https://bione.sibm5.karyakreasi.id`) dan backend (`https://bebione.sibm5.karyakreasi.id`) dengan alur auto-deploy pada [.github/workflows/deploy.yml](../.github/workflows/deploy.yml) setiap kali ada `push` ke branch `main`.
+
+1. **Pengaturan Awal Hosting Panel (`panel.nfacademy.id` — Webmin/Virtualmin):**
+   - **Backend (`bebione`):**
+     - Buat database MySQL di panel Virtualmin, lalu buat file `backend/.env` langsung di server (jangan pernah menaruh `.env` ke GitHub) dengan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://bebione.sibm5.karyakreasi.id`, `CORS_ALLOWED_ORIGINS=https://bione.sibm5.karyakreasi.id`, serta kredensial `DB_*` produksi.
+     - Arahkan DocumentRoot domain backend di Virtualmin (`Server Configuration -> Website Options`) ke folder `public` (`public_html/public`) agar `.env` dan `storage/app/private/` tidak dapat diakses dari web publik.
+     - Pada deploy pertama di server, jalankan `php artisan key:generate --force`, `php artisan migrate --seed --force` (atau atur `SEED_DEMO_PASSWORD` lalu nonaktifkan akun uji setelah siap), dan `php artisan storage:link`.
+   - **Frontend (`bione`):**
+     - Hasil `npm run build` (`frontend/dist/`) sudah menyertakan `.htaccess` untuk fallback routing React Router (`/profil`, `/guru`, `/masuk`, dll.).
+
+2. **Konfigurasi GitHub Secrets (`Settings -> Secrets and variables -> Actions`):**
+   - `FRONTEND_FTP_SERVER` -> host FTP domain frontend (`bione.sibm5.karyakreasi.id`)
+   - `FRONTEND_FTP_USERNAME` -> username akun hosting frontend
+   - `FRONTEND_FTP_PASSWORD` -> password akun hosting frontend
+   - `BACKEND_FTP_SERVER` -> host FTP domain backend (`bebione.sibm5.karyakreasi.id`)
+   - `BACKEND_FTP_USERNAME` -> username akun hosting backend
+   - `BACKEND_FTP_PASSWORD` -> password akun hosting backend
+   - *(Opsional jika SSH aktif di server)* `BACKEND_SSH_HOST`, `BACKEND_SSH_PASSWORD`, serta Repository Variables `FTP_PROTOCOL` (`ftps` atau `ftp`), `FRONTEND_FTP_DIR`, `BACKEND_FTP_DIR`, `BACKEND_SSH_PATH`.
+
 3. **Backup & Rollback:**
-   - Jadwalkan dump database harian (`mysqldump bi_one`) dan cadangan folder `backend/storage/app/`.
+   - Jadwalkan dump database harian (`mysqldump`) dan cadangan folder `backend/storage/app/`.
    - Simpan tag rilis sebelum deploy agar rollback dapat dilakukan ke commit stabil sebelumnya.
