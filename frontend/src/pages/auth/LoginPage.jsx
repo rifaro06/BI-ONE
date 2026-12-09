@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, LogIn } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, LogIn } from 'lucide-react';
 import { dashboardPathForRole, useAuth } from '../../context/AuthContext';
 import { extractErrorMessage } from '../../services/apiClient';
 
@@ -8,6 +8,7 @@ export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -16,7 +17,10 @@ export function LoginPage() {
     setSubmitting(true);
     setError('');
     try {
-      const user = await login(form);
+      const user = await login({
+        email: form.email.trim(),
+        password: form.password,
+      });
       navigate(dashboardPathForRole(user.role), { replace: true });
     } catch (err) {
       setError(extractErrorMessage(err, 'Email atau kata sandi tidak sesuai.'));
@@ -62,6 +66,7 @@ export function LoginPage() {
               <input
                 id="login-email"
                 type="email"
+                autoComplete="email"
                 required
                 value={form.email}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
@@ -74,15 +79,26 @@ export function LoginPage() {
               <label htmlFor="login-password" className="block text-sm font-semibold text-slate-800">
                 Kata Sandi
               </label>
-              <input
-                id="login-password"
-                type="password"
-                required
-                value={form.password}
-                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-                placeholder="Masukkan kata sandi"
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 px-3.5 text-sm text-slate-900"
-              />
+              <div className="relative mt-1.5">
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  value={form.password}
+                  onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                  placeholder="Masukkan kata sandi"
+                  className="min-h-11 w-full rounded-xl border border-slate-300 pl-3.5 pr-11 text-sm text-slate-900"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                  className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                </button>
+              </div>
             </div>
 
             <button
