@@ -159,5 +159,26 @@ class PpdbAndSecurityTest extends TestCase
             'registration_id' => $regId,
             'new_status' => 'Diterima',
         ]);
+
+        $allStatusResponse = $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/admin/ppdb/registrations?status=ALL')
+            ->assertOk();
+
+        $allIds = collect($allStatusResponse->json('data'))->pluck('id')->all();
+        $this->assertContains($regId, $allIds);
+
+        $acceptedResponse = $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/admin/ppdb/registrations?status=Diterima')
+            ->assertOk();
+
+        $acceptedIds = collect($acceptedResponse->json('data'))->pluck('id')->all();
+        $this->assertContains($regId, $acceptedIds);
+
+        $rejectedResponse = $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/admin/ppdb/registrations?status=Ditolak')
+            ->assertOk();
+
+        $rejectedIds = collect($rejectedResponse->json('data'))->pluck('id')->all();
+        $this->assertNotContains($regId, $rejectedIds);
     }
 }
