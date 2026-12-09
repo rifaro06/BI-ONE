@@ -1,11 +1,6 @@
 import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
-const STORAGE_BASE_URL =
-  import.meta.env.VITE_STORAGE_BASE_URL ||
-  (API_BASE_URL.startsWith('http')
-    ? `${API_BASE_URL.replace(/\/api\/v1\/?$/, '')}/storage`
-    : '/storage');
 
 export const TOKEN_KEY = 'bione_auth_token';
 
@@ -44,7 +39,7 @@ export function storageUrl(path, fallback = '/images/sekolah-1.png') {
   if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/')) {
     return path;
   }
-  return `${STORAGE_BASE_URL}/${path}`;
+  return `/storage/${path}`;
 }
 
 export async function fetchAuthorizedBlobUrl(apiPath) {
