@@ -4,7 +4,7 @@ import { Save, Send } from 'lucide-react';
 import { ppdbService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
-import { ConfirmModal, ErrorState, FieldError, LoadingState, StatusBadge } from '../../components/common/UI';
+import { ConfirmModal, ErrorState, FeedbackBanner, FieldError, LoadingState, StatusBadge } from '../../components/common/UI';
 import { getFieldError, inputBorderClass, validateRules, withoutFieldError } from '../../utils/formValidation';
 import { PpdbWhatsappReminder } from '../../components/student/PpdbWhatsappReminder';
 
@@ -167,32 +167,49 @@ export function PpdbFormPage() {
 
   if (loading) return <LoadingState message="Memuat formulir PPDB..." />;
 
+  const stepBiodataComplete = Boolean(form.full_name.trim() && form.nisn.trim() && form.nik.trim() && form.parent_phone.trim());
+  const requiredDocsCount = (existingReg?.documents || []).filter((d) =>
+    ['kk', 'akta_kelahiran', 'rapor', 'pas_foto'].includes(d.document_type),
+  ).length;
+  const stepSubmitted = Boolean(existingReg && existingReg.status !== 'draft');
+
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-6">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Formulir Pendaftaran PPDB</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Lengkapi biodata, pilih jenjang SMP atau SMK, simpan draf terlebih dahulu, lalu unggah 4 dokumen wajib sebelum mengirim pendaftaran final.
-          </p>
+    <div className="w-full space-y-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900">Formulir Pendaftaran PPDB</h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Lengkapi biodata, pilih jenjang SMP atau SMK, simpan draf terlebih dahulu, lalu unggah 4 dokumen wajib sebelum mengirim pendaftaran final.
+            </p>
+          </div>
+          <StatusBadge status={existingReg?.status || 'draft'} />
         </div>
-        <StatusBadge status={existingReg?.status || 'draft'} />
+
+        <ol className="mt-5 grid gap-2 border-t border-slate-200 pt-4 text-xs sm:grid-cols-3" aria-label="Tahapan pengisian PPDB">
+          <li className={`rounded-xl border px-3 py-2 font-semibold ${stepBiodataComplete ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-sky-200 bg-sky-50 text-sky-900'}`}>
+            Tahap 1: Jenjang &amp; Biodata
+          </li>
+          <li className={`rounded-xl border px-3 py-2 font-semibold ${requiredDocsCount === 4 ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-slate-50 text-slate-700'}`}>
+            Tahap 2: Berkas Wajib ({requiredDocsCount}/4)
+          </li>
+          <li className={`rounded-xl border px-3 py-2 font-semibold ${stepSubmitted ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-slate-50 text-slate-700'}`}>
+            Tahap 3: Kirim Pendaftaran Final
+          </li>
+        </ol>
       </div>
 
       {error ? <ErrorState message={error} /> : null}
-      {feedback ? (
-        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
-          {feedback}
-        </div>
-      ) : null}
+      <FeedbackBanner message={feedback} onDismiss={() => setFeedback('')} />
 
+      <div className="grid items-start gap-6 xl:grid-cols-12">
       <form
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
           save('draft');
         }}
-        className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6"
+        className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 xl:col-span-8"
       >
         <div>
           <h2 className="text-lg font-bold text-slate-900">1. Pilihan Jenjang Pendidikan</h2>
@@ -436,16 +453,16 @@ export function PpdbFormPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition-all hover:bg-slate-50 active:scale-[0.99] disabled:opacity-60"
               >
                 <Save className="h-4 w-4" aria-hidden="true" />
-                Simpan Draf
+                {saving ? 'Menyimpan...' : 'Simpan Draf'}
               </button>
               <Link
                 to="/siswa/dokumen"
-                className="inline-flex min-h-11 items-center rounded-xl bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-900 hover:bg-sky-100"
+                className="inline-flex min-h-11 items-center rounded-xl bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-900 transition-colors hover:bg-sky-100"
               >
-                Lanjut ke Unggah Dokumen →
+                Lanjut ke Unggah Dokumen
               </Link>
             </div>
 
@@ -453,7 +470,7 @@ export function PpdbFormPage() {
               type="button"
               disabled={saving}
               onClick={handleOpenSubmitConfirm}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2 text-sm font-semibold text-white transition-all hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-60"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               Kirim Pendaftaran Final
@@ -466,7 +483,25 @@ export function PpdbFormPage() {
         )}
       </form>
 
-      <PpdbWhatsappReminder registration={existingReg} user={user} profiles={profiles} />
+      <div className="space-y-6 xl:col-span-4">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+          <h2 className="text-base font-bold text-slate-900">Panduan Singkat Pengisian</h2>
+          <ul className="space-y-2 text-xs leading-relaxed text-slate-600">
+            <li>• Simpan draf terlebih dahulu untuk membuka menu unggah dokumen persyaratan.</li>
+            <li>• Siapkan 4 berkas wajib: KK, Akta Kelahiran, Rapor, dan Pas Foto 3x4 (maks. 2 MB/berkas).</li>
+            <li>• Pastikan NISN (10 digit) dan NIK (16 digit) sesuai dengan Kartu Keluarga &amp; ijazah sebelumnya.</li>
+          </ul>
+          <Link
+            to="/siswa/dokumen"
+            className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-xs font-semibold text-sky-900 transition-colors hover:bg-sky-100"
+          >
+            Buka Halaman Dokumen ({requiredDocsCount}/4)
+          </Link>
+        </section>
+
+        <PpdbWhatsappReminder registration={existingReg} user={user} profiles={profiles} />
+      </div>
+      </div>
 
       <ConfirmModal
         open={confirmOpen}

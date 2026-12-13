@@ -132,7 +132,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-3 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99] disabled:opacity-60"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               {submitting ? 'Memeriksa Akun...' : 'Masuk ke Portal'}

@@ -4,7 +4,7 @@ import { Eye, Upload } from 'lucide-react';
 import { ppdbService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, fetchAuthorizedBlobUrl } from '../../services/apiClient';
-import { ErrorState, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
+import { ErrorState, FeedbackBanner, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
 import { PpdbWhatsappReminder } from '../../components/student/PpdbWhatsappReminder';
 
 export function PpdbDocumentsPage() {
@@ -61,14 +61,58 @@ export function PpdbDocumentsPage() {
   const reg = data?.registration;
   const catalog = data?.document_catalog || [];
   const docs = reg?.documents || [];
+  const requiredItems = catalog.filter((item) => item.required);
+  const uploadedRequiredCount = requiredItems.filter((item) =>
+    docs.some((d) => d.document_type === item.type),
+  ).length;
+  const progressPct = requiredItems.length
+    ? Math.round((uploadedRequiredCount / requiredItems.length) * 100)
+    : 0;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="w-full space-y-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h1 className="text-2xl font-extrabold text-slate-900">Dokumen Persyaratan PPDB</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Unggah berkas dalam format PDF, JPG, JPEG, atau PNG (maksimal 2 MB per berkas). Dokumen disimpan secara privat.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900">Dokumen Persyaratan PPDB</h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Unggah berkas dalam format PDF, JPG, JPEG, atau PNG (maksimal 2 MB per berkas). Dokumen disimpan secara privat.
+            </p>
+          </div>
+          {reg ? (
+            <div className="flex flex-wrap gap-2">
+              <Link
+                to="/siswa/formulir"
+                className="inline-flex min-h-10 items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                Kembali ke Formulir
+              </Link>
+              <Link
+                to="/siswa/pengumuman"
+                className="inline-flex min-h-10 items-center rounded-xl bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-900 transition-colors hover:bg-sky-100"
+              >
+                Ringkasan &amp; Cetak
+              </Link>
+            </div>
+          ) : null}
+        </div>
+
+        {reg && requiredItems.length > 0 ? (
+          <div className="mt-4 border-t border-slate-200 pt-4">
+            <div className="flex items-center justify-between text-xs font-semibold">
+              <span className="text-slate-700">Kelengkapan Berkas Wajib</span>
+              <span className={uploadedRequiredCount === requiredItems.length ? 'text-emerald-800' : 'text-sky-800'}>
+                {uploadedRequiredCount} dari {requiredItems.length} terunggah ({progressPct}%)
+              </span>
+            </div>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {!reg ? (
@@ -77,21 +121,18 @@ export function PpdbDocumentsPage() {
           <p className="mt-1 text-sm">
             Anda perlu menyimpan draf biodata di Formulir PPDB sebelum dapat mengunggah dokumen persyaratan.
           </p>
-          <Link to="/siswa/formulir" className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-amber-800 px-4 py-2 text-xs font-semibold text-white">
+          <Link to="/siswa/formulir" className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-amber-800 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-amber-900">
             Buka Formulir PPDB
           </Link>
         </div>
       ) : null}
 
       {error ? <ErrorState message={error} /> : null}
-      {feedback ? (
-        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
-          {feedback}
-        </div>
-      ) : null}
+      <FeedbackBanner message={feedback} onDismiss={() => setFeedback('')} />
 
       {reg ? (
-        <div className="space-y-4">
+        <div className="space-y-6">
+          <div className="grid gap-4 xl:grid-cols-2">
           {catalog.map((item) => {
             const doc = docs.find((d) => d.document_type === item.type);
             const busy = uploadingType === item.type;
@@ -124,14 +165,18 @@ export function PpdbDocumentsPage() {
                     <button
                       type="button"
                       onClick={() => handlePreview(doc.id)}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 active:scale-[0.99]"
                     >
                       <Eye className="h-4 w-4" aria-hidden="true" />
                       Lihat File
                     </button>
                   ) : null}
                   {!locked ? (
-                    <label className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-800">
+                    <label
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99] ${
+                        busy ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+                      }`}
+                    >
                       <Upload className="h-4 w-4" aria-hidden="true" />
                       <span>{busy ? 'Mengunggah...' : doc ? 'Ganti File' : 'Pilih & Unggah'}</span>
                       <input
@@ -150,6 +195,7 @@ export function PpdbDocumentsPage() {
               </div>
             );
           })}
+          </div>
 
           <PpdbWhatsappReminder
             registration={reg}

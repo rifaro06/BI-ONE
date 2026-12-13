@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import { adminService } from '../../services/api';
 import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
-import { ConfirmModal, ErrorState, FieldError, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
+import { ConfirmModal, ErrorState, FeedbackBanner, FieldError, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
 import { getFieldError, inputBorderClass, validateRules, withoutFieldError } from '../../utils/formValidation';
 
+const VALID_TABS = ['news', 'announcements', 'events', 'activities', 'galleries'];
+
 export function AdminContentPage() {
-  const [tab, setTab] = useState('news');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = VALID_TABS.includes(searchParams.get('tab')) ? searchParams.get('tab') : 'news';
+  const [tab, setTab] = useState(initialTab);
+  const [submitting, setSubmitting] = useState(false);
   const [news, setNews] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
   const [events, setEvents] = useState([]);
@@ -69,6 +75,7 @@ export function AdminContentPage() {
     }
 
     setFieldErrors({});
+    setSubmitting(true);
     try {
       const fd = new FormData();
       fd.append('title', newsForm.title);
@@ -86,6 +93,8 @@ export function AdminContentPage() {
     } catch (err) {
       setError(extractErrorMessage(err));
       setFieldErrors(extractFieldErrors(err));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -105,6 +114,7 @@ export function AdminContentPage() {
     }
 
     setFieldErrors({});
+    setSubmitting(true);
     try {
       const res = await adminService.createAnnouncement(annForm);
       setAnnForm({ ...annForm, title: '', content: '' });
@@ -113,6 +123,8 @@ export function AdminContentPage() {
     } catch (err) {
       setError(extractErrorMessage(err));
       setFieldErrors(extractFieldErrors(err));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -131,6 +143,7 @@ export function AdminContentPage() {
     }
 
     setFieldErrors({});
+    setSubmitting(true);
     try {
       const res = await adminService.createEvent(eventForm);
       setEventForm({ title: '', location: '', start_date: '', status: 'upcoming', description: '' });
@@ -139,6 +152,8 @@ export function AdminContentPage() {
     } catch (err) {
       setError(extractErrorMessage(err));
       setFieldErrors(extractFieldErrors(err));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -158,6 +173,7 @@ export function AdminContentPage() {
     }
 
     setFieldErrors({});
+    setSubmitting(true);
     try {
       const fd = new FormData();
       Object.entries(actForm).forEach(([k, v]) => fd.append(k, v));
@@ -168,6 +184,8 @@ export function AdminContentPage() {
     } catch (err) {
       setError(extractErrorMessage(err));
       setFieldErrors(extractFieldErrors(err));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -186,6 +204,7 @@ export function AdminContentPage() {
     }
 
     setFieldErrors({});
+    setSubmitting(true);
     try {
       const fd = new FormData();
       fd.append('title', galForm.title);
@@ -200,6 +219,8 @@ export function AdminContentPage() {
     } catch (err) {
       setError(extractErrorMessage(err));
       setFieldErrors(extractFieldErrors(err));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -229,7 +250,7 @@ export function AdminContentPage() {
           <h1 className="text-2xl font-extrabold text-slate-900">Manajemen Konten Sekolah</h1>
           <p className="mt-1 text-sm text-slate-600">Kelola berita, pengumuman, agenda, kegiatan, dan galeri dokumentasi.</p>
         </div>
-        <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1">
+        <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1" role="tablist" aria-label="Pilih kategori konten">
           {[
             { id: 'news', label: 'Berita' },
             { id: 'announcements', label: 'Pengumuman' },
@@ -240,12 +261,15 @@ export function AdminContentPage() {
             <button
               key={t.id}
               type="button"
+              role="tab"
+              aria-selected={tab === t.id}
               onClick={() => {
                 setTab(t.id);
+                setSearchParams({ tab: t.id });
                 setFieldErrors({});
                 setError('');
               }}
-              className={`min-h-9 rounded-lg px-3.5 text-xs font-semibold ${tab === t.id ? 'bg-sky-700 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
+              className={`min-h-9 rounded-lg px-3.5 text-xs font-semibold transition-all ${tab === t.id ? 'bg-sky-700 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100'}`}
             >
               {t.label}
             </button>
@@ -254,7 +278,7 @@ export function AdminContentPage() {
       </div>
 
       {error ? <ErrorState message={error} /> : null}
-      {feedback ? <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-900">{feedback}</div> : null}
+      <FeedbackBanner message={feedback} onDismiss={() => setFeedback('')} />
 
       {tab === 'news' ? (
         <div className="grid gap-6 lg:grid-cols-12">
@@ -325,8 +349,8 @@ export function AdminContentPage() {
               />
               <FieldError message={getFieldError(fieldErrors, 'thumbnail')} />
             </div>
-            <button type="submit" className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white">
-              {newsForm.id ? 'Perbarui Berita' : 'Simpan Berita'}
+            <button type="submit" disabled={submitting} className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99] disabled:opacity-60">
+              {submitting ? 'Menyimpan...' : newsForm.id ? 'Perbarui Berita' : 'Simpan Berita'}
             </button>
           </form>
 
@@ -334,22 +358,22 @@ export function AdminContentPage() {
             <h2 className="text-lg font-bold text-slate-900">Daftar Berita ({news.length})</h2>
             <div className="mt-4 divide-y divide-slate-100">
               {news.map((n) => (
-                <div key={n.id} className="flex items-center justify-between gap-3 py-3">
-                  <div>
+                <div key={n.id} className="flex flex-col items-start justify-between gap-2 py-3 sm:flex-row sm:items-center sm:gap-3">
+                  <div className="min-w-0">
                     <p className="text-sm font-bold text-slate-900">{n.title}</p>
                     <p className="text-xs text-slate-500">{n.category} • {formatDateId(n.published_at || n.created_at)}</p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2">
                     <StatusBadge status={n.status} />
                     <button
                       type="button"
                       onClick={() => setNewsForm({ id: n.id, title: n.title, category: n.category, content: n.content, status: n.status })}
-                      className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
                     >
                       Edit
                     </button>
-                    <button type="button" onClick={() => setConfirmTarget({ kind: 'news', id: n.id, name: n.title })} aria-label={`Hapus ${n.title}`} className="rounded-lg p-2 text-red-700 hover:bg-red-50">
-                      <Trash2 className="h-4 w-4" />
+                    <button type="button" onClick={() => setConfirmTarget({ kind: 'news', id: n.id, name: n.title })} aria-label={`Hapus ${n.title}`} className="rounded-lg p-2 text-red-700 transition-colors hover:bg-red-50">
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -409,7 +433,9 @@ export function AdminContentPage() {
               />
               <FieldError message={getFieldError(fieldErrors, 'content')} />
             </div>
-            <button type="submit" className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white">Terbitkan Pengumuman</button>
+            <button type="submit" disabled={submitting} className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99] disabled:opacity-60">
+              {submitting ? 'Menyimpan...' : 'Terbitkan Pengumuman'}
+            </button>
           </form>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7 divide-y divide-slate-100">
             {announcements.map((a) => (
@@ -457,7 +483,9 @@ export function AdminContentPage() {
               <FieldError message={getFieldError(fieldErrors, 'start_date')} />
             </div>
             <textarea rows={3} value={eventForm.description} onChange={(e) => setEventForm((f) => ({ ...f, description: e.target.value }))} placeholder="Deskripsi acara..." className="w-full rounded-xl border border-slate-300 p-3 text-xs" />
-            <button type="submit" className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white">Simpan Agenda</button>
+            <button type="submit" disabled={submitting} className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99] disabled:opacity-60">
+              {submitting ? 'Menyimpan...' : 'Simpan Agenda'}
+            </button>
           </form>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7 divide-y divide-slate-100">
             {events.map((ev) => (
@@ -519,7 +547,9 @@ export function AdminContentPage() {
               </div>
             </div>
             <textarea rows={3} value={actForm.description} onChange={(e) => setActForm((f) => ({ ...f, description: e.target.value }))} placeholder="Deskripsi kegiatan..." className="w-full rounded-xl border border-slate-300 p-3 text-xs" />
-            <button type="submit" className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white">Simpan Kegiatan</button>
+            <button type="submit" disabled={submitting} className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99] disabled:opacity-60">
+              {submitting ? 'Menyimpan...' : 'Simpan Kegiatan'}
+            </button>
           </form>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7 divide-y divide-slate-100">
             {activities.map((a) => (
@@ -570,7 +600,9 @@ export function AdminContentPage() {
               />
               <FieldError message={getFieldError(fieldErrors, 'image')} />
             </div>
-            <button type="submit" className="min-h-11 w-full rounded-xl bg-emerald-700 text-sm font-semibold text-white">Unggah ke Galeri</button>
+            <button type="submit" disabled={submitting} className="min-h-11 w-full rounded-xl bg-emerald-700 text-sm font-semibold text-white transition-all hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-60">
+              {submitting ? 'Mengunggah...' : 'Unggah ke Galeri'}
+            </button>
           </form>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7 divide-y divide-slate-100">
             {galleries.map((g) => (

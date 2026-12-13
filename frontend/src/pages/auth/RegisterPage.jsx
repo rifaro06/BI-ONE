@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, UserPlus } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, UserPlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
 import { FieldError } from '../../components/common/UI';
@@ -16,6 +16,7 @@ export function RegisterPage() {
     password: '',
     password_confirmation: '',
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
@@ -150,24 +151,36 @@ export function RegisterPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="reg-pass" className="block text-sm font-semibold text-slate-800">Kata Sandi (Min. 8 Karakter)</label>
-                <input
-                  id="reg-pass"
-                  type="password"
-                  aria-invalid={Boolean(getFieldError(fieldErrors, 'password'))}
-                  value={form.password}
-                  onChange={(e) => {
-                    setForm((f) => ({ ...f, password: e.target.value }));
-                    setFieldErrors((prev) => withoutFieldError(prev, 'password'));
-                  }}
-                  className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'password')))}`}
-                />
+                <div className="relative mt-1">
+                  <input
+                    id="reg-pass"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    aria-invalid={Boolean(getFieldError(fieldErrors, 'password'))}
+                    value={form.password}
+                    onChange={(e) => {
+                      setForm((f) => ({ ...f, password: e.target.value }));
+                      setFieldErrors((prev) => withoutFieldError(prev, 'password'));
+                    }}
+                    className={`min-h-11 w-full rounded-xl border pl-3.5 pr-11 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'password')))}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                    className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                  </button>
+                </div>
                 <FieldError message={getFieldError(fieldErrors, 'password')} />
               </div>
               <div>
                 <label htmlFor="reg-pass-conf" className="block text-sm font-semibold text-slate-800">Konfirmasi Kata Sandi</label>
                 <input
                   id="reg-pass-conf"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
                   aria-invalid={Boolean(getFieldError(fieldErrors, 'password_confirmation'))}
                   value={form.password_confirmation}
                   onChange={(e) => {
@@ -183,7 +196,7 @@ export function RegisterPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-60"
             >
               <UserPlus className="h-4 w-4" aria-hidden="true" />
               {submitting ? 'Membuat Akun...' : 'Daftar & Lanjut ke Portal PPDB'}

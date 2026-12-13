@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Trash2, UserPlus } from 'lucide-react';
 import { adminService } from '../../services/api';
 import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
-import { ConfirmModal, ErrorState, FieldError, LoadingState, StatusBadge } from '../../components/common/UI';
+import { ConfirmModal, ErrorState, FeedbackBanner, FieldError, LoadingState, StatusBadge } from '../../components/common/UI';
 import { getFieldError, inputBorderClass, isValidEmail, validateRules, withoutFieldError } from '../../utils/formValidation';
 
 export function AdminTeacherPage() {
@@ -20,6 +20,7 @@ export function AdminTeacherPage() {
   });
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [feedback, setFeedback] = useState('');
@@ -67,6 +68,7 @@ export function AdminTeacherPage() {
     }
 
     setFieldErrors({});
+    setSubmitting(true);
     try {
       const fd = new FormData();
       fd.append('name', form.name);
@@ -98,6 +100,8 @@ export function AdminTeacherPage() {
     } catch (err) {
       setError(extractErrorMessage(err));
       setFieldErrors(extractFieldErrors(err));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -124,7 +128,7 @@ export function AdminTeacherPage() {
       </div>
 
       {error ? <ErrorState message={error} /> : null}
-      {feedback ? <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-900">{feedback}</div> : null}
+      <FeedbackBanner message={feedback} onDismiss={() => setFeedback('')} />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <form noValidate onSubmit={handleCreate} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
@@ -216,8 +220,12 @@ export function AdminTeacherPage() {
             </div>
           ) : null}
 
-          <button type="submit" className="min-h-11 w-full rounded-xl bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800">
-            Simpan Data Guru
+          <button
+            type="submit"
+            disabled={submitting}
+            className="min-h-11 w-full rounded-xl bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99] disabled:opacity-60"
+          >
+            {submitting ? 'Menyimpan...' : 'Simpan Data Guru'}
           </button>
         </form>
 
@@ -225,15 +233,15 @@ export function AdminTeacherPage() {
           <h2 className="text-lg font-bold text-slate-900">Daftar Guru ({teachers.length})</h2>
           <div className="mt-4 divide-y divide-slate-100">
             {teachers.map((t) => (
-              <div key={t.id} className="flex items-center justify-between gap-3 py-3">
-                <div>
+              <div key={t.id} className="flex flex-col items-start justify-between gap-2 py-3 sm:flex-row sm:items-center sm:gap-3">
+                <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-900">{t.name}</p>
-                  <p className="text-xs text-slate-600">{t.position} • Unit {t.unit_scope} {t.user?.email ? `• Akun: ${t.user.email}` : ''}</p>
+                  <p className="break-words text-xs text-slate-600">{t.position} • Unit {t.unit_scope} {t.user?.email ? `• Akun: ${t.user.email}` : ''}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   <StatusBadge status={t.status} />
-                  <button type="button" onClick={() => setConfirmTarget(t)} aria-label={`Hapus ${t.name}`} className="rounded-lg p-2 text-red-700 hover:bg-red-50">
-                    <Trash2 className="h-4 w-4" />
+                  <button type="button" onClick={() => setConfirmTarget(t)} aria-label={`Hapus ${t.name}`} className="rounded-lg p-2 text-red-700 transition-colors hover:bg-red-50">
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>

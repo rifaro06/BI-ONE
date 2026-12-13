@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { AlertCircle, CheckCircle2, Clock, FileWarning, Info, Loader2, RefreshCw, X } from 'lucide-react';
 
 const STATUS_STYLE = {
@@ -76,7 +77,7 @@ export function ErrorState({ message = 'Gagal memuat data.', onRetry }) {
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-red-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-800"
+              className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-red-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-800 active:scale-[0.99]"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               Coba Lagi
@@ -88,7 +89,50 @@ export function ErrorState({ message = 'Gagal memuat data.', onRetry }) {
   );
 }
 
+export function FeedbackBanner({ message, onDismiss }) {
+  useEffect(() => {
+    if (!message || !onDismiss) return undefined;
+    const timer = setTimeout(() => onDismiss(), 6000);
+    return () => clearTimeout(timer);
+  }, [message, onDismiss]);
+
+  if (!message) return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="animate-panel-in flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+    >
+      <div className="flex items-start gap-2.5">
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+        <span>{message}</span>
+      </div>
+      {onDismiss ? (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Tutup notifikasi"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-emerald-800 transition-colors hover:bg-emerald-100"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 export function ConfirmModal({ open, title, message, confirmLabel = 'Ya, Lanjutkan', danger = false, loading = false, onConfirm, onCancel }) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleKey = (e) => {
+      if (e.key === 'Escape' && !loading) {
+        onCancel();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [open, loading, onCancel]);
+
   if (!open) return null;
   return (
     <div
@@ -96,8 +140,11 @@ export function ConfirmModal({ open, title, message, confirmLabel = 'Ya, Lanjutk
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !loading) onCancel();
+      }}
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+      <div className="animate-panel-in w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <h3 id="confirm-modal-title" className="text-lg font-bold text-slate-900">
             {title}
@@ -105,10 +152,11 @@ export function ConfirmModal({ open, title, message, confirmLabel = 'Ya, Lanjutk
           <button
             type="button"
             onClick={onCancel}
+            disabled={loading}
             aria-label="Tutup dialog"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 disabled:opacity-50"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">{message}</p>
@@ -117,7 +165,7 @@ export function ConfirmModal({ open, title, message, confirmLabel = 'Ya, Lanjutk
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className="min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 active:scale-[0.99] disabled:opacity-50"
           >
             Batal
           </button>
@@ -125,7 +173,7 @@ export function ConfirmModal({ open, title, message, confirmLabel = 'Ya, Lanjutk
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`min-h-11 rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 ${
+            className={`min-h-11 rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all active:scale-[0.99] disabled:opacity-60 ${
               danger ? 'bg-red-700 hover:bg-red-800' : 'bg-sky-700 hover:bg-sky-800'
             }`}
           >

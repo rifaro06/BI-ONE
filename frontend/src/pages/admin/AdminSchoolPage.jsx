@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { adminService } from '../../services/api';
 import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
-import { ConfirmModal, ErrorState, FieldError, LoadingState } from '../../components/common/UI';
+import { ConfirmModal, ErrorState, FeedbackBanner, FieldError, LoadingState } from '../../components/common/UI';
 import { getFieldError, inputBorderClass, isValidEmail, validateRules, withoutFieldError } from '../../utils/formValidation';
 
 export function AdminSchoolPage() {
@@ -14,6 +14,9 @@ export function AdminSchoolPage() {
   const [facImage, setFacImage] = useState(null);
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [savingProfileId, setSavingProfileId] = useState(null);
+  const [submittingMajor, setSubmittingMajor] = useState(false);
+  const [submittingFac, setSubmittingFac] = useState(false);
   const [error, setError] = useState('');
   const [profileErrors, setProfileErrors] = useState({});
   const [majorErrors, setMajorErrors] = useState({});
@@ -59,6 +62,7 @@ export function AdminSchoolPage() {
     }
 
     setProfileErrors((prev) => ({ ...prev, [profile.id]: {} }));
+    setSavingProfileId(profile.id);
     try {
       const res = await adminService.updateSchoolProfile(profile.id, profile);
       setFeedback(res.message);
@@ -66,6 +70,8 @@ export function AdminSchoolPage() {
     } catch (err) {
       setError(extractErrorMessage(err));
       setProfileErrors((prev) => ({ ...prev, [profile.id]: extractFieldErrors(err) }));
+    } finally {
+      setSavingProfileId(null);
     }
   };
 
@@ -85,6 +91,7 @@ export function AdminSchoolPage() {
     }
 
     setMajorErrors({});
+    setSubmittingMajor(true);
     try {
       const res = await adminService.createMajor(majorForm);
       setMajorForm({ code: '', name: '', description: '', career_prospects: '' });
@@ -93,6 +100,8 @@ export function AdminSchoolPage() {
     } catch (err) {
       setError(extractErrorMessage(err));
       setMajorErrors(extractFieldErrors(err));
+    } finally {
+      setSubmittingMajor(false);
     }
   };
 
@@ -112,6 +121,7 @@ export function AdminSchoolPage() {
     }
 
     setFacErrors({});
+    setSubmittingFac(true);
     try {
       const fd = new FormData();
       fd.append('name', facForm.name);
@@ -127,6 +137,8 @@ export function AdminSchoolPage() {
     } catch (err) {
       setError(extractErrorMessage(err));
       setFacErrors(extractFieldErrors(err));
+    } finally {
+      setSubmittingFac(false);
     }
   };
 
@@ -154,7 +166,7 @@ export function AdminSchoolPage() {
       </div>
 
       {error ? <ErrorState message={error} /> : null}
-      {feedback ? <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-900">{feedback}</div> : null}
+      <FeedbackBanner message={feedback} onDismiss={() => setFeedback('')} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         {profiles.map((p, idx) => {
@@ -215,8 +227,13 @@ export function AdminSchoolPage() {
               <option value="needs_confirmation">Status: Perlu Konfirmasi</option>
               <option value="verified">Status: Terverifikasi Resmi</option>
             </select>
-            <button type="button" onClick={() => saveProfile(p)} className="min-h-10 rounded-xl bg-sky-700 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-800">
-              Simpan Profil {p.school_level}
+            <button
+              type="button"
+              disabled={savingProfileId === p.id}
+              onClick={() => saveProfile(p)}
+              className="min-h-11 rounded-xl bg-sky-700 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99] disabled:opacity-60"
+            >
+              {savingProfileId === p.id ? 'Menyimpan...' : `Simpan Profil ${p.school_level}`}
             </button>
           </section>
           );
@@ -227,7 +244,7 @@ export function AdminSchoolPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
           <h2 className="text-lg font-bold text-slate-900">Program Keahlian SMK</h2>
           <form noValidate onSubmit={addMajor} className="space-y-2.5">
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <div>
                 <input
                   aria-invalid={Boolean(getFieldError(majorErrors, 'code'))}
@@ -241,7 +258,7 @@ export function AdminSchoolPage() {
                 />
                 <FieldError message={getFieldError(majorErrors, 'code')} />
               </div>
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <input
                   aria-invalid={Boolean(getFieldError(majorErrors, 'name'))}
                   value={majorForm.name}
@@ -256,7 +273,13 @@ export function AdminSchoolPage() {
               </div>
             </div>
             <input value={majorForm.description} onChange={(e) => setMajorForm((f) => ({ ...f, description: e.target.value }))} placeholder="Deskripsi singkat" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-xs" />
-            <button type="submit" className="min-h-10 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white">Tambah Jurusan SMK</button>
+            <button
+              type="submit"
+              disabled={submittingMajor}
+              className="min-h-11 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-60"
+            >
+              {submittingMajor ? 'Menyimpan...' : 'Tambah Jurusan SMK'}
+            </button>
           </form>
 
           <div className="divide-y divide-slate-100">
@@ -277,7 +300,7 @@ export function AdminSchoolPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
           <h2 className="text-lg font-bold text-slate-900">Fasilitas Sekolah</h2>
           <form noValidate onSubmit={addFacility} className="space-y-2.5">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div>
                 <input
                   aria-invalid={Boolean(getFieldError(facErrors, 'name'))}
@@ -318,7 +341,13 @@ export function AdminSchoolPage() {
               />
               <FieldError message={getFieldError(facErrors, 'image')} />
             </div>
-            <button type="submit" className="min-h-10 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white">Tambah Fasilitas</button>
+            <button
+              type="submit"
+              disabled={submittingFac}
+              className="min-h-11 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-60"
+            >
+              {submittingFac ? 'Menyimpan...' : 'Tambah Fasilitas'}
+            </button>
           </form>
 
           <div className="divide-y divide-slate-100">

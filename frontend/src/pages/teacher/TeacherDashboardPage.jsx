@@ -3,7 +3,7 @@ import { Save, User } from 'lucide-react';
 import { teacherService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, extractFieldErrors, storageUrl } from '../../services/apiClient';
-import { ErrorState, FieldError, LoadingState, StatusBadge } from '../../components/common/UI';
+import { ErrorState, FeedbackBanner, FieldError, LoadingState, StatusBadge } from '../../components/common/UI';
 import { getFieldError, inputBorderClass, isValidEmail, validateRules, withoutFieldError } from '../../utils/formValidation';
 
 export function TeacherDashboardPage() {
@@ -92,7 +92,7 @@ export function TeacherDashboardPage() {
   if (error && !teacher) return <ErrorState message={error} onRetry={load} />;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6">
         <div className="flex items-center gap-4">
           {teacher?.photo ? (
@@ -111,9 +111,10 @@ export function TeacherDashboardPage() {
       </div>
 
       {error ? <ErrorState message={error} /> : null}
-      {feedback ? <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-900">{feedback}</div> : null}
+      <FeedbackBanner message={feedback} onDismiss={() => setFeedback('')} />
 
-      <form noValidate onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
+      <div className="grid items-start gap-6 xl:grid-cols-12">
+      <form noValidate onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 xl:col-span-8">
         <h2 className="text-lg font-bold text-slate-900">Perbarui Data Profil Pribadi</h2>
         <p className="text-xs text-slate-600">Anda hanya dapat memperbarui informasi profil milik Anda sendiri.</p>
 
@@ -217,11 +218,22 @@ export function TeacherDashboardPage() {
           </div>
         </div>
 
-        <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60">
+        <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99] disabled:opacity-60">
           <Save className="h-4 w-4" aria-hidden="true" />
           {saving ? 'Menyimpan...' : 'Simpan Profil Guru'}
         </button>
       </form>
+
+      <aside className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3 xl:col-span-4">
+        <h2 className="text-base font-bold text-slate-900">Informasi Hak Akses Guru</h2>
+        <p className="text-xs leading-relaxed text-slate-600">
+          Pembaruan profil di halaman ini hanya memengaruhi data diri Anda sebagai pendidik. Perubahan nama atau foto langsung tersinkron ke direktori guru apabila status profil aktif.
+        </p>
+        <div className="rounded-xl bg-sky-50 p-3 text-xs text-sky-900">
+          Gunakan foto formal dengan ukuran maksimal 2 MB agar tampil proporsional di portal sekolah.
+        </div>
+      </aside>
+      </div>
     </div>
   );
 }
