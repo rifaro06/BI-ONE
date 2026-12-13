@@ -73,21 +73,21 @@ export function AdminDashboardPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
           <h2 className="text-lg font-bold text-slate-900">Aksi Cepat Administrator</h2>
           <div className="mt-4 space-y-2.5">
-            <Link to="/admin/ppdb" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
-              <span className="flex items-center gap-2.5"><ClipboardList className="h-4 w-4 text-sky-700" /> Kelola &amp; Verifikasi PPDB</span>
-              <ArrowRight className="h-4 w-4 text-slate-400" />
+            <Link to="/admin/ppdb" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-300 hover:bg-slate-50">
+              <span className="flex items-center gap-2.5"><ClipboardList className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" /> Kelola &amp; Verifikasi PPDB</span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
             </Link>
-            <Link to="/admin/konten" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
-              <span className="flex items-center gap-2.5"><Newspaper className="h-4 w-4 text-emerald-700" /> Kelola Berita, Agenda &amp; Galeri</span>
-              <ArrowRight className="h-4 w-4 text-slate-400" />
+            <Link to="/admin/konten" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-300 hover:bg-slate-50">
+              <span className="flex items-center gap-2.5"><Newspaper className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" /> Kelola Berita, Agenda &amp; Galeri</span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
             </Link>
-            <Link to="/admin/guru" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
-              <span className="flex items-center gap-2.5"><Users className="h-4 w-4 text-sky-700" /> Kelola Data Guru &amp; Akun</span>
-              <ArrowRight className="h-4 w-4 text-slate-400" />
+            <Link to="/admin/guru" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-300 hover:bg-slate-50">
+              <span className="flex items-center gap-2.5"><Users className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" /> Kelola Data Guru &amp; Akun</span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
             </Link>
-            <Link to="/admin/sekolah" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
-              <span className="flex items-center gap-2.5"><FileCheck className="h-4 w-4 text-emerald-700" /> Kelola Profil SMP/SMK, Jurusan &amp; Fasilitas</span>
-              <ArrowRight className="h-4 w-4 text-slate-400" />
+            <Link to="/admin/sekolah" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-300 hover:bg-slate-50">
+              <span className="flex items-center gap-2.5"><FileCheck className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" /> Kelola Profil SMP/SMK, Jurusan &amp; Fasilitas</span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
             </Link>
           </div>
         </section>

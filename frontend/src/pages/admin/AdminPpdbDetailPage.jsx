@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Eye, XCircle } from 'lucide-react';
 import { adminService } from '../../services/api';
-import { extractErrorMessage, fetchAuthorizedBlobUrl } from '../../services/apiClient';
-import { ErrorState, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
+import { extractErrorMessage, extractFieldErrors, fetchAuthorizedBlobUrl } from '../../services/apiClient';
+import { ErrorState, FeedbackBanner, FieldError, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
+import { getFieldError, inputBorderClass, withoutFieldError } from '../../utils/formValidation';
 
 export function AdminPpdbDetailPage() {
   const { id } = useParams();
@@ -14,7 +15,9 @@ export function AdminPpdbDetailPage() {
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [verifyingDocId, setVerifyingDocId] = useState(null);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [feedback, setFeedback] = useState('');
 
   const load = useCallback(async () => {
@@ -47,6 +50,7 @@ export function AdminPpdbDetailPage() {
   const verifyDoc = async (docId, verificationStatus) => {
     setError('');
     setFeedback('');
+    setVerifyingDocId(docId);
     try {
       const res = await adminService.verifyDocument(docId, {
         verification_status: verificationStatus,
@@ -56,6 +60,8 @@ export function AdminPpdbDetailPage() {
       await load();
     } catch (err) {
       setError(extractErrorMessage(err));
+    } finally {
+      setVerifyingDocId(null);
     }
   };
 
@@ -63,6 +69,7 @@ export function AdminPpdbDetailPage() {
     e.preventDefault();
     setSaving(true);
     setError('');
+    setFieldErrors({});
     setFeedback('');
     try {
       const res = await adminService.updateRegistrationStatus(id, {
@@ -74,6 +81,7 @@ export function AdminPpdbDetailPage() {
       setFeedback(res.message);
     } catch (err) {
       setError(extractErrorMessage(err));
+      setFieldErrors(extractFieldErrors(err));
     } finally {
       setSaving(false);
     }
@@ -94,7 +102,7 @@ export function AdminPpdbDetailPage() {
       </div>
 
       {error ? <ErrorState message={error} /> : null}
-      {feedback ? <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-900">{feedback}</div> : null}
+      <FeedbackBanner message={feedback} onDismiss={() => setFeedback('')} />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
@@ -124,8 +132,8 @@ export function AdminPpdbDetailPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <StatusBadge status={doc.verification_status} />
-                      <button type="button" onClick={() => openDocument(doc)} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50">
-                        <Eye className="h-3.5 w-3.5" /> Pratinjau
+                      <button type="button" onClick={() => openDocument(doc)} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 active:scale-[0.99]">
+                        <Eye className="h-3.5 w-3.5" aria-hidden="true" /> Pratinjau
                       </button>
                     </div>
                   </div>
@@ -135,14 +143,27 @@ export function AdminPpdbDetailPage() {
                       value={docNotes[doc.id] ?? doc.review_notes ?? ''}
                       onChange={(e) => setDocNotes((n) => ({ ...n, [doc.id]: e.target.value }))}
                       placeholder="Catatan verifikasi/revisi dokumen..."
-                      className="min-h-9 flex-1 rounded-lg border border-slate-300 px-3 text-xs"
+                      aria-label={`Catatan untuk ${doc.original_name}`}
+                      className="min-h-10 flex-1 rounded-lg border border-slate-300 px-3 text-xs"
                     />
-                    <button type="button" onClick={() => verifyDoc(doc.id, 'verified')} className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Valid
-                    </button>
-                    <button type="button" onClick={() => verifyDoc(doc.id, 'revision_needed')} className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-red-700 px-3 text-xs font-semibold text-white hover:bg-red-800">
-                      <XCircle className="h-3.5 w-3.5" /> Minta Revisi
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={verifyingDocId === doc.id}
+                        onClick={() => verifyDoc(doc.id, 'verified')}
+                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white transition-all hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-60 sm:flex-none"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Valid
+                      </button>
+                      <button
+                        type="button"
+                        disabled={verifyingDocId === doc.id}
+                        onClick={() => verifyDoc(doc.id, 'revision_needed')}
+                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg bg-red-700 px-3 text-xs font-semibold text-white transition-all hover:bg-red-800 active:scale-[0.99] disabled:opacity-60 sm:flex-none"
+                      >
+                        <XCircle className="h-3.5 w-3.5" aria-hidden="true" /> Minta Revisi
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -165,21 +186,43 @@ export function AdminPpdbDetailPage() {
         </div>
 
         <div className="space-y-6 lg:col-span-5">
-          <form onSubmit={submitStatus} className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+          <form noValidate onSubmit={submitStatus} className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
             <h2 className="text-lg font-bold text-slate-900">Keputusan Status Pendaftaran</h2>
             <div>
               <label htmlFor="admin-status" className="block text-sm font-semibold text-slate-800">Status Seleksi</label>
-              <select id="admin-status" value={statusValue} onChange={(e) => setStatusValue(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm">
+              <select
+                id="admin-status"
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'status'))}
+                value={statusValue}
+                onChange={(e) => {
+                  setStatusValue(e.target.value);
+                  setFieldErrors((prev) => withoutFieldError(prev, 'status'));
+                }}
+                className={`mt-1 min-h-11 w-full rounded-xl border bg-white px-3 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'status')))}`}
+              >
                 <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
                 <option value="Perlu Perbaikan">Perlu Perbaikan</option>
                 <option value="Sedang Diproses">Sedang Diproses</option>
                 <option value="Diterima">Diterima</option>
                 <option value="Ditolak">Ditolak</option>
               </select>
+              <FieldError message={getFieldError(fieldErrors, 'status')} />
             </div>
             <div>
               <label htmlFor="admin-notes" className="block text-sm font-semibold text-slate-800">Catatan untuk Calon Siswa</label>
-              <textarea id="admin-notes" rows={3} value={statusNotes} onChange={(e) => setStatusNotes(e.target.value)} placeholder="Mis. berkas lengkap, silakan tunggu pengumuman..." className="mt-1 w-full rounded-xl border border-slate-300 p-3 text-sm" />
+              <textarea
+                id="admin-notes"
+                rows={3}
+                aria-invalid={Boolean(getFieldError(fieldErrors, 'notes'))}
+                value={statusNotes}
+                onChange={(e) => {
+                  setStatusNotes(e.target.value);
+                  setFieldErrors((prev) => withoutFieldError(prev, 'notes'));
+                }}
+                placeholder="Mis. berkas lengkap, silakan tunggu pengumuman..."
+                className={`mt-1 w-full rounded-xl border p-3 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'notes')))}`}
+              />
+              <FieldError message={getFieldError(fieldErrors, 'notes')} />
             </div>
             <button type="submit" disabled={saving} className="min-h-11 w-full rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60">
               {saving ? 'Menyimpan...' : 'Perbarui Status Pendaftaran'}

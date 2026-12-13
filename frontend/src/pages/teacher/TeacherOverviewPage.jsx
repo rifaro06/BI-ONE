@@ -105,7 +105,7 @@ export function TeacherOverviewPage() {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900">{ev.title}</p>
                       <p className="text-xs text-slate-500">
-                        {formatDateId(ev.start_date)} &bull; {ev.location || 'Kampus Bina Ikhwani'}
+                        {formatDateId(ev.start_date)} &bull; {ev.location || 'Sekolah Bina Ikhwani'}
                       </p>
                     </div>
                     <StatusBadge status={ev.status} />
@@ -122,33 +122,33 @@ export function TeacherOverviewPage() {
             Pilih menu di bawah ini untuk memperbarui konten publik atau informasi sekolah.
           </p>
           <div className="mt-4 space-y-2.5">
-            <Link to="/guru/konten" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+            <Link to="/guru/konten?tab=news" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-300 hover:bg-slate-50">
               <span className="flex items-center gap-2.5">
-                <Newspaper className="h-4 w-4 text-sky-700" aria-hidden="true" />
+                <Newspaper className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
                 Kelola Berita, Pengumuman &amp; Agenda
               </span>
-              <ArrowRight className="h-4 w-4 text-slate-400" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
             </Link>
-            <Link to="/guru/konten" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+            <Link to="/guru/konten?tab=activities" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-300 hover:bg-slate-50">
               <span className="flex items-center gap-2.5">
-                <Image className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                <Image className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
                 Kelola Kegiatan &amp; Galeri Sekolah
               </span>
-              <ArrowRight className="h-4 w-4 text-slate-400" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
             </Link>
-            <Link to="/guru/sekolah" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+            <Link to="/guru/sekolah" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-300 hover:bg-slate-50">
               <span className="flex items-center gap-2.5">
-                <Building2 className="h-4 w-4 text-sky-700" aria-hidden="true" />
+                <Building2 className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
                 Edit Profil SMP/SMK, Jurusan &amp; Fasilitas
               </span>
-              <ArrowRight className="h-4 w-4 text-slate-400" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
             </Link>
-            <Link to="/guru/profil" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+            <Link to="/guru/profil" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-300 hover:bg-slate-50">
               <span className="flex items-center gap-2.5">
-                <User className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                <User className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
                 Perbarui Profil Guru Saya
               </span>
-              <ArrowRight className="h-4 w-4 text-slate-400" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
             </Link>
           </div>
         </section>

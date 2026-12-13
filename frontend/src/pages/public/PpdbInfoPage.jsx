@@ -22,7 +22,7 @@ export function PpdbInfoPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="bione-container py-10">
       <div className="rounded-3xl border border-sky-200 bg-white p-6 sm:p-10">
         <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-900">
           PPDB SMP &amp; SMK Bina Ikhwani Bogor
@@ -34,15 +34,15 @@ export function PpdbInfoPage() {
 
         <div className="mt-6 flex flex-wrap gap-3">
           {user?.role === 'student' ? (
-            <Link to="/siswa/dashboard" className="inline-flex min-h-12 items-center rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800">
+            <Link to="/siswa/dashboard" className="inline-flex min-h-12 items-center rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-emerald-800 active:scale-[0.99]">
               Buka Dashboard PPDB Saya
             </Link>
           ) : (
             <>
-              <Link to="/daftar" className="inline-flex min-h-12 items-center rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800">
+              <Link to="/daftar" className="inline-flex min-h-12 items-center rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-emerald-800 active:scale-[0.99]">
                 Registrasi Akun Calon Siswa
               </Link>
-              <Link to="/masuk" className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+              <Link to="/masuk" className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 active:scale-[0.99]">
                 Sudah Punya Akun? Masuk
               </Link>
             </>
@@ -71,12 +71,31 @@ export function PpdbInfoPage() {
               <FileText className="h-5 w-5 text-sky-700" aria-hidden="true" />
               Dokumen Persyaratan (Maks. 2 MB/berkas)
             </h2>
-            <ul className="mt-3 space-y-2 text-sm text-slate-700">
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-700" /> Kartu Keluarga (KK) — Wajib</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-700" /> Akta Kelahiran Calon Siswa — Wajib</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-700" /> Rapor / Nilai Terakhir — Wajib</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-700" /> Pas Foto Formal 3x4 — Wajib</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-slate-400" /> Ijazah / SKL &amp; Sertifikat Prestasi — Opsional</li>
+            <ul className="mt-3 space-y-2.5 text-sm text-slate-700">
+              {[
+                { label: 'Kartu Keluarga (KK)', required: true },
+                { label: 'Akta Kelahiran Calon Siswa', required: true },
+                { label: 'Rapor / Nilai Terakhir', required: true },
+                { label: 'Pas Foto Formal 3x4', required: true },
+                { label: 'Ijazah / SKL & Sertifikat Prestasi', required: false },
+              ].map((doc) => (
+                <li key={doc.label} className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2">
+                    <CheckCircle2
+                      className={`h-4 w-4 shrink-0 ${doc.required ? 'text-emerald-700' : 'text-slate-500'}`}
+                      aria-hidden="true"
+                    />
+                    <span>{doc.label}</span>
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                      doc.required ? 'bg-emerald-50 text-emerald-900' : 'bg-slate-100 text-slate-700'
+                    }`}
+                  >
+                    {doc.required ? 'Wajib' : 'Opsional'}
+                  </span>
+                </li>
+              ))}
             </ul>
             <p className="mt-4 flex items-start gap-2 rounded-xl bg-sky-50 p-3 text-xs text-sky-900">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
@@ -99,6 +118,29 @@ export function PpdbInfoPage() {
             </div>
           ) : null}
         </section>
+      </div>
+      <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 className="text-base font-bold text-slate-900">Simpan Draf Secara Bertahap</h2>
+          <p className="mt-2 text-xs leading-relaxed text-slate-600">
+            Calon siswa dapat menyimpan draf formulir lebih dulu sebelum berkas persyaratan lengkap, lalu melanjutkan pengisian kapan saja.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 className="text-base font-bold text-slate-900">Konfirmasi WhatsApp ke Panitia</h2>
+          <p className="mt-2 text-xs leading-relaxed text-slate-600">
+            Setelah melengkapi biodata dan berkas, tersedia tombol kirim pengingat WhatsApp langsung ke admin PPDB unit SMP maupun SMK.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 className="text-base font-bold text-slate-900">Perlu Bantuan Langsung?</h2>
+          <p className="mt-2 text-xs leading-relaxed text-slate-600">
+            Hubungi nomor resmi masing-masing unit atau kunjungi halaman kontak untuk melihat peta lokasi sekolah di Dramaga, Bogor.
+          </p>
+          <Link to="/kontak" className="mt-3 inline-block text-xs font-semibold text-sky-700 hover:underline">
+            Buka Kontak &amp; Google Maps
+          </Link>
+        </div>
       </div>
     </div>
   );

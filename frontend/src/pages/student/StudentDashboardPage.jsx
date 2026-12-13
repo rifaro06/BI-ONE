@@ -4,6 +4,7 @@ import { ppdbService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useAsyncFetch } from '../../hooks/useAsyncFetch';
 import { ErrorState, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
+import { PpdbWhatsappReminder } from '../../components/student/PpdbWhatsappReminder';
 
 export function StudentDashboardPage() {
   const { user } = useAuth();
@@ -56,7 +57,7 @@ export function StudentDashboardPage() {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-3 border-t border-slate-200 pt-5 sm:grid-cols-4">
+        <div className="mt-6 grid gap-3 border-t border-slate-200 pt-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { label: '1. Registrasi Akun', done: true },
             { label: '2. Isi Formulir PPDB', done: stepFormDone },
@@ -70,26 +71,28 @@ export function StudentDashboardPage() {
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
                   : st.active
                     ? 'border-sky-200 bg-sky-50 text-sky-900'
-                    : 'border-slate-200 bg-slate-50 text-slate-600'
+                    : 'border-slate-200 bg-slate-50 text-slate-700'
               }`}
             >
-              <CheckCircle2 className={`h-4 w-4 shrink-0 ${st.done ? 'text-emerald-700' : 'text-slate-400'}`} />
+              <CheckCircle2 className={`h-4 w-4 shrink-0 ${st.done ? 'text-emerald-700' : st.active ? 'text-sky-700' : 'text-slate-500'}`} aria-hidden="true" />
               <span>{st.label}</span>
             </div>
           ))}
         </div>
 
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link to="/siswa/formulir" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800">
+          <Link to="/siswa/formulir" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99]">
             <ClipboardList className="h-4 w-4" aria-hidden="true" />
             {reg ? 'Kelola Formulir Pendaftaran' : 'Isi Formulir PPDB'}
           </Link>
-          <Link to="/siswa/dokumen" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">
+          <Link to="/siswa/dokumen" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-emerald-800 active:scale-[0.99]">
             <FileUp className="h-4 w-4" aria-hidden="true" />
             Unggah &amp; Cek Berkas ({docs.length})
           </Link>
         </div>
       </div>
+
+      <PpdbWhatsappReminder registration={reg} user={user} profiles={payload?.school_profiles || []} />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <section className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7">
@@ -99,11 +102,11 @@ export function StudentDashboardPage() {
               const found = docs.find((d) => d.document_type === c.type);
               return (
                 <div key={c.type} className="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-900">
                       {c.label} {c.required ? <span className="text-red-700">*</span> : null}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="break-all text-xs text-slate-500">
                       {found ? found.original_name : 'Belum diunggah'}
                     </p>
                     {found?.review_notes ? (

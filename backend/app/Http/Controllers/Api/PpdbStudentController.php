@@ -33,7 +33,7 @@ class PpdbStudentController extends Controller
     public function myRegistration(Request $request): JsonResponse
     {
         $registration = Registration::with([
-            'schoolProfile:id,school_level,school_name',
+            'schoolProfile:id,school_level,school_name,phone',
             'major:id,code,name',
             'documents',
             'statusHistories.changedByUser:id,name,role',
@@ -41,7 +41,7 @@ class PpdbStudentController extends Controller
 
         return $this->ok([
             'registration' => $registration,
-            'school_profiles' => SchoolProfile::orderBy('school_level')->get(['id', 'school_level', 'school_name']),
+            'school_profiles' => SchoolProfile::orderBy('school_level')->get(['id', 'school_level', 'school_name', 'phone']),
             'majors' => Major::where('is_active', true)->orderBy('id')->get(['id', 'school_profile_id', 'code', 'name']),
             'document_catalog' => self::documentCatalog(),
         ]);
@@ -159,7 +159,7 @@ class PpdbStudentController extends Controller
             return $registration;
         });
 
-        $registration->load(['schoolProfile:id,school_level,school_name', 'major:id,code,name', 'documents', 'statusHistories.changedByUser:id,name,role']);
+        $registration->load(['schoolProfile:id,school_level,school_name,phone', 'major:id,code,name', 'documents', 'statusHistories.changedByUser:id,name,role']);
 
         return $this->ok($registration, $isSubmit ? 'Pendaftaran PPDB berhasil dikirim untuk verifikasi panitia.' : 'Draf pendaftaran berhasil disimpan.');
     }

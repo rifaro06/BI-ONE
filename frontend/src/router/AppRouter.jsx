@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import {
   Building2,
   ClipboardList,
@@ -41,6 +42,35 @@ import { AdminSchoolPage } from '../pages/admin/AdminSchoolPage';
 import { AdminTeacherPage } from '../pages/admin/AdminTeacherPage';
 import { AdminContentPage } from '../pages/admin/AdminContentPage';
 
+const ROUTE_TITLES = [
+  { path: '/', title: 'BI ONE | Portal Resmi SMP & SMK Bina Ikhwani Bogor' },
+  { path: '/profil', title: 'Profil Sekolah | BI ONE' },
+  { path: '/program', title: 'Program Pendidikan | BI ONE' },
+  { path: '/guru', title: 'Dewan Guru & Staf | BI ONE' },
+  { path: '/fasilitas', title: 'Fasilitas Sekolah | BI ONE' },
+  { path: '/kegiatan', title: 'Kegiatan Sekolah | BI ONE' },
+  { path: '/berita', title: 'Berita & Pengumuman | BI ONE' },
+  { path: '/agenda', title: 'Agenda Sekolah | BI ONE' },
+  { path: '/galeri', title: 'Galeri Sekolah | BI ONE' },
+  { path: '/kontak', title: 'Kontak Sekolah | BI ONE' },
+  { path: '/ppdb', title: 'Informasi PPDB | BI ONE' },
+  { path: '/masuk', title: 'Masuk Portal | BI ONE' },
+  { path: '/daftar', title: 'Registrasi Akun PPDB | BI ONE' },
+  { path: '/siswa', title: 'Portal Calon Siswa | BI ONE' },
+  { path: '/guru/', title: 'Portal Dewan Guru | BI ONE' },
+  { path: '/admin', title: 'Panel Administrator | BI ONE' },
+];
+
+function RouteTitleSync() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const exact = ROUTE_TITLES.find((r) => r.path === pathname);
+    const prefix = ROUTE_TITLES.slice(1).find((r) => pathname.startsWith(r.path));
+    document.title = exact?.title || prefix?.title || 'BI ONE | SMP & SMK Bina Ikhwani Bogor';
+  }, [pathname]);
+  return null;
+}
+
 function RequireRole({ role, children }) {
   const { user, loading } = useAuth();
   if (loading) {
@@ -64,14 +94,14 @@ const STUDENT_NAV = [
 ];
 
 const TEACHER_NAV = [
-  { to: '/guru/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: '/guru/dashboard', label: 'Ringkasan', icon: LayoutDashboard, end: true },
   { to: '/guru/konten', label: 'Berita, Agenda & Galeri', icon: Newspaper },
   { to: '/guru/sekolah', label: 'Profil SMP/SMK & Jurusan', icon: Building2 },
   { to: '/guru/profil', label: 'Profil Guru Saya', icon: User },
 ];
 
 const ADMIN_NAV = [
-  { to: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: '/admin/dashboard', label: 'Ringkasan', icon: LayoutDashboard, end: true },
   { to: '/admin/ppdb', label: 'Verifikasi PPDB', icon: ClipboardList },
   { to: '/admin/konten', label: 'Berita, Agenda & Galeri', icon: Newspaper },
   { to: '/admin/guru', label: 'Dewan Guru', icon: Users },
@@ -82,6 +112,7 @@ const ADMIN_NAV = [
 export function AppRouter() {
   return (
     <BrowserRouter>
+      <RouteTitleSync />
       <AuthProvider>
         <Routes>
           <Route element={<PublicLayout />}>

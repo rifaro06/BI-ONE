@@ -24,8 +24,9 @@ class AdminPpdbController extends Controller
             $query->whereHas('schoolProfile', fn ($q) => $q->where('school_level', $level));
         }
 
-        if ($request->filled('status') && $request->string('status') !== 'ALL') {
-            $query->where('status', $request->string('status'));
+        $status = trim((string) $request->string('status'));
+        if ($status !== '' && strtoupper($status) !== 'ALL') {
+            $query->where('status', $status);
         }
 
         if ($request->filled('search')) {

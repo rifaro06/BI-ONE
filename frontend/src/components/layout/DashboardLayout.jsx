@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { ArrowLeft, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -13,14 +13,29 @@ export function DashboardLayout({ portalTitle, navItems }) {
     navigate('/masuk', { replace: true });
   };
 
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [sidebarOpen]);
+
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-white p-4">
+    <div className="flex h-full flex-col justify-between overflow-y-auto bg-white p-4">
       <div>
         <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
-          <img src="/images/logo-sekolah.png" alt="Logo BI ONE" className="h-9 w-9 rounded-lg border border-slate-200 p-0.5" />
-          <div>
+          <img
+            src="/images/logo-sekolah.png"
+            alt="Logo BI ONE"
+            width="36"
+            height="36"
+            className="h-9 w-9 shrink-0 rounded-lg border border-slate-200 object-contain p-0.5"
+          />
+          <div className="min-w-0">
             <p className="text-sm font-extrabold text-slate-900">BI ONE</p>
-            <p className="text-xs font-medium text-sky-800">{portalTitle}</p>
+            <p className="truncate text-xs font-medium text-sky-800">{portalTitle}</p>
           </div>
         </div>
 
@@ -80,19 +95,19 @@ export function DashboardLayout({ portalTitle, navItems }) {
       </aside>
 
       {sidebarOpen ? (
-        <div className="fixed inset-0 z-50 flex lg:hidden no-print">
-          <div className="w-72 max-w-[85vw] border-r border-slate-200 bg-white shadow-xl">
-            <div className="flex items-center justify-end p-2">
+        <div className="fixed inset-0 z-50 flex lg:hidden no-print" role="dialog" aria-modal="true" aria-label={`Menu ${portalTitle}`}>
+          <div className="animate-panel-in flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-xl">
+            <div className="flex items-center justify-end border-b border-slate-100 p-2">
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
                 aria-label="Tutup sidebar"
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            {sidebarContent}
+            <div className="min-h-0 flex-1 overflow-y-auto">{sidebarContent}</div>
           </div>
           <button
             type="button"
@@ -104,23 +119,23 @@ export function DashboardLayout({ portalTitle, navItems }) {
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 sm:px-6 no-print">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 sm:px-6 no-print">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Buka menu portal"
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-700 lg:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition-colors hover:bg-slate-100 lg:hidden"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
-            <div>
-              <p className="text-sm font-bold text-slate-900">{portalTitle}</p>
-              <p className="text-xs text-slate-600">SMP &amp; SMK Bina Ikhwani Bogor</p>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-slate-900">{portalTitle}</p>
+              <p className="truncate text-xs text-slate-600">SMP &amp; SMK Bina Ikhwani Bogor</p>
             </div>
           </div>
 
-          <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800">
+          <span className="shrink-0 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800">
             {user?.role === 'admin' ? 'Administrator' : user?.role === 'teacher' ? 'Dewan Guru' : 'Calon Siswa'}
           </span>
         </header>

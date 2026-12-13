@@ -42,15 +42,21 @@ export function NewsDetailPage() {
       </Link>
 
       <article className="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white">
-        <img src={storageUrl(article.thumbnail)} alt={article.title} className="h-64 w-full object-cover sm:h-80" />
-        <div className="p-6 sm:p-10">
+        <img
+          src={storageUrl(article.thumbnail)}
+          alt={article.title}
+          width="900"
+          height="480"
+          className="aspect-[16/9] max-h-[420px] w-full object-cover"
+        />
+        <div className="p-5 sm:p-10">
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
             <span className="rounded-full bg-sky-50 px-3 py-1 font-semibold text-sky-800">{article.category}</span>
             <span>{formatDateId(article.published_at)}</span>
             {article.author?.name ? <span>• Oleh {article.author.name}</span> : null}
           </div>
-          <h1 className="mt-4 text-2xl font-extrabold text-slate-900 sm:text-3xl">{article.title}</h1>
-          <div className="mt-6 whitespace-pre-line text-base leading-relaxed text-slate-700">{article.content}</div>
+          <h1 className="mt-4 break-words text-2xl font-extrabold text-slate-900 sm:text-3xl">{article.title}</h1>
+          <div className="mt-6 whitespace-pre-line break-words text-base leading-relaxed text-slate-700">{article.content}</div>
         </div>
       </article>
 
@@ -59,7 +65,11 @@ export function NewsDetailPage() {
           <h2 className="text-lg font-bold text-slate-900">Berita Lainnya</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {related.map((r) => (
-              <Link key={r.id} to={`/berita/${r.slug}`} className="rounded-2xl border border-slate-200 bg-white p-4 hover:border-sky-300">
+              <Link
+                key={r.id}
+                to={`/berita/${r.slug}`}
+                className="rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:border-sky-300 hover:shadow-sm"
+              >
                 <p className="text-xs font-semibold text-sky-700">{r.category}</p>
                 <p className="mt-1 line-clamp-2 text-sm font-bold text-slate-900">{r.title}</p>
               </Link>

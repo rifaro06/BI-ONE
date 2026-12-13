@@ -13,11 +13,11 @@ export function FacilitiesPage() {
   const items = data || [];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="bione-container py-10">
       <p className="text-xs font-bold uppercase tracking-wider text-sky-700">Sarana &amp; Prasarana</p>
       <h1 className="mt-1 text-3xl font-extrabold text-slate-900">Fasilitas Sekolah</h1>
       <p className="mt-2 max-w-2xl text-sm text-slate-600">
-        Fasilitas penunjang pembelajaran akademik SMP dan praktik kejuruan SMK Bina Ikhwani Bogor.
+        Fasilitas penunjang pembelajaran SMP dan praktik kejuruan SMK Bina Ikhwani Bogor.
       </p>
 
       <div className="mt-8">
@@ -27,11 +27,13 @@ export function FacilitiesPage() {
         {!loading && !error && items.length > 0 ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((f) => (
-              <article key={f.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <article key={f.id} className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:border-sky-300 hover:shadow-sm">
                 <img
                   src={storageUrl(f.image_path)}
                   alt={f.name}
-                  className="h-44 w-full object-cover"
+                  width="480"
+                  height="300"
+                  className="aspect-[16/10] w-full object-cover"
                 />
                 <div className="p-5">
                   <div className="flex items-center justify-between gap-2">

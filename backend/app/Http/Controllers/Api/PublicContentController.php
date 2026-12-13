@@ -24,7 +24,7 @@ class PublicContentController extends Controller
         $latestNews = NewsArticle::with('schoolProfile:id,school_level')
             ->where('status', 'published')
             ->latest('published_at')
-            ->take(3)
+            ->take(4)
             ->get();
         $upcomingEvents = Event::with('schoolProfile:id,school_level')
             ->whereIn('status', ['upcoming', 'ongoing'])
@@ -42,7 +42,7 @@ class PublicContentController extends Controller
             ->get();
         $facilities = Facility::with('schoolProfile:id,school_level')
             ->where('is_published', true)
-            ->take(4)
+            ->take(6)
             ->get();
 
         return $this->ok([

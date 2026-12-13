@@ -32,7 +32,7 @@ export function TeachersPage() {
   }, [load]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="bione-container py-10">
       <p className="text-xs font-bold uppercase tracking-wider text-sky-700">Tenaga Pendidik</p>
       <h1 className="mt-1 text-3xl font-extrabold text-slate-900">Dewan Guru &amp; Staf</h1>
       <p className="mt-2 max-w-2xl text-sm text-slate-600">
@@ -61,14 +61,14 @@ export function TeachersPage() {
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-slate-500" aria-hidden="true" />
           <input
             type="search"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder="Cari nama atau mata pelajaran..."
             aria-label="Cari guru"
-            className="min-h-10 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800"
+            className="min-h-11 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800 transition-colors focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100"
           />
         </div>
       </div>
@@ -107,7 +107,7 @@ export function TeachersPage() {
                     <span className="inline-block rounded-md bg-sky-50 px-2 py-0.5 text-[11px] font-bold text-sky-900">
                       Unit {t.unit_scope}
                     </span>
-                    <h2 className="mt-1 text-base font-bold text-slate-900">{t.name}</h2>
+                    <h2 className="mt-1 break-words text-base font-bold text-slate-900">{t.name}</h2>
                     <p className="text-xs font-medium text-emerald-800">{t.position}</p>
                     {t.subject ? <p className="mt-1 text-xs text-slate-600">Bidang: {t.subject}</p> : null}
                   </div>
@@ -124,7 +124,7 @@ export function TeachersPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="min-h-10 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50"
+              className="min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 active:scale-[0.99] disabled:opacity-50"
             >
               Sebelumnya
             </button>
@@ -135,7 +135,7 @@ export function TeachersPage() {
               type="button"
               disabled={page >= meta.last_page}
               onClick={() => setPage((p) => p + 1)}
-              className="min-h-10 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50"
+              className="min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 active:scale-[0.99] disabled:opacity-50"
             >
               Berikutnya
             </button>
