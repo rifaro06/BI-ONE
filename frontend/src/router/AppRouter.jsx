@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import {
   Building2,
@@ -7,40 +7,46 @@ import {
   LayoutDashboard,
   Megaphone,
   Newspaper,
+  Settings,
   User,
   Users,
 } from 'lucide-react';
 import { AuthProvider, dashboardPathForRole, useAuth } from '../context/AuthContext';
 import { LoadingState } from '../components/common/UI';
 import { PublicLayout } from '../components/layout/PublicLayout';
-import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { HomePage } from '../pages/public/HomePage';
-import { ProfilePage } from '../pages/public/ProfilePage';
-import { ProgramPage } from '../pages/public/ProgramPage';
-import { TeachersPage } from '../pages/public/TeachersPage';
-import { FacilitiesPage } from '../pages/public/FacilitiesPage';
-import { ActivitiesPage } from '../pages/public/ActivitiesPage';
-import { NewsPage } from '../pages/public/NewsPage';
-import { NewsDetailPage } from '../pages/public/NewsDetailPage';
-import { AgendaPage } from '../pages/public/AgendaPage';
-import { GalleryPage } from '../pages/public/GalleryPage';
-import { ContactPage } from '../pages/public/ContactPage';
-import { PpdbInfoPage } from '../pages/public/PpdbInfoPage';
-import { LoginPage } from '../pages/auth/LoginPage';
-import { RegisterPage } from '../pages/auth/RegisterPage';
-import { StudentDashboardPage } from '../pages/student/StudentDashboardPage';
-import { PpdbFormPage } from '../pages/student/PpdbFormPage';
-import { PpdbDocumentsPage } from '../pages/student/PpdbDocumentsPage';
-import { StudentAnnouncementPage } from '../pages/student/StudentAnnouncementPage';
-import { AccountProfilePage } from '../pages/student/AccountProfilePage';
-import { TeacherDashboardPage } from '../pages/teacher/TeacherDashboardPage';
-import { TeacherOverviewPage } from '../pages/teacher/TeacherOverviewPage';
-import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
-import { AdminPpdbListPage } from '../pages/admin/AdminPpdbListPage';
-import { AdminPpdbDetailPage } from '../pages/admin/AdminPpdbDetailPage';
-import { AdminSchoolPage } from '../pages/admin/AdminSchoolPage';
-import { AdminTeacherPage } from '../pages/admin/AdminTeacherPage';
-import { AdminContentPage } from '../pages/admin/AdminContentPage';
+
+const lazyNamed = (loader, exportName) =>
+  lazy(() => loader().then((module) => ({ default: module[exportName] })));
+
+const DashboardLayout = lazyNamed(() => import('../components/layout/DashboardLayout'), 'DashboardLayout');
+const ProfilePage = lazyNamed(() => import('../pages/public/ProfilePage'), 'ProfilePage');
+const ProgramPage = lazyNamed(() => import('../pages/public/ProgramPage'), 'ProgramPage');
+const TeachersPage = lazyNamed(() => import('../pages/public/TeachersPage'), 'TeachersPage');
+const FacilitiesPage = lazyNamed(() => import('../pages/public/FacilitiesPage'), 'FacilitiesPage');
+const ActivitiesPage = lazyNamed(() => import('../pages/public/ActivitiesPage'), 'ActivitiesPage');
+const NewsPage = lazyNamed(() => import('../pages/public/NewsPage'), 'NewsPage');
+const NewsDetailPage = lazyNamed(() => import('../pages/public/NewsDetailPage'), 'NewsDetailPage');
+const AgendaPage = lazyNamed(() => import('../pages/public/AgendaPage'), 'AgendaPage');
+const GalleryPage = lazyNamed(() => import('../pages/public/GalleryPage'), 'GalleryPage');
+const ContactPage = lazyNamed(() => import('../pages/public/ContactPage'), 'ContactPage');
+const PpdbInfoPage = lazyNamed(() => import('../pages/public/PpdbInfoPage'), 'PpdbInfoPage');
+const LoginPage = lazyNamed(() => import('../pages/auth/LoginPage'), 'LoginPage');
+const RegisterPage = lazyNamed(() => import('../pages/auth/RegisterPage'), 'RegisterPage');
+const StudentDashboardPage = lazyNamed(() => import('../pages/student/StudentDashboardPage'), 'StudentDashboardPage');
+const PpdbFormPage = lazyNamed(() => import('../pages/student/PpdbFormPage'), 'PpdbFormPage');
+const PpdbDocumentsPage = lazyNamed(() => import('../pages/student/PpdbDocumentsPage'), 'PpdbDocumentsPage');
+const StudentAnnouncementPage = lazyNamed(() => import('../pages/student/StudentAnnouncementPage'), 'StudentAnnouncementPage');
+const AccountProfilePage = lazyNamed(() => import('../pages/student/AccountProfilePage'), 'AccountProfilePage');
+const TeacherDashboardPage = lazyNamed(() => import('../pages/teacher/TeacherDashboardPage'), 'TeacherDashboardPage');
+const TeacherOverviewPage = lazyNamed(() => import('../pages/teacher/TeacherOverviewPage'), 'TeacherOverviewPage');
+const AdminDashboardPage = lazyNamed(() => import('../pages/admin/AdminDashboardPage'), 'AdminDashboardPage');
+const AdminPpdbListPage = lazyNamed(() => import('../pages/admin/AdminPpdbListPage'), 'AdminPpdbListPage');
+const AdminPpdbDetailPage = lazyNamed(() => import('../pages/admin/AdminPpdbDetailPage'), 'AdminPpdbDetailPage');
+const AdminSchoolPage = lazyNamed(() => import('../pages/admin/AdminSchoolPage'), 'AdminSchoolPage');
+const AdminSettingsPage = lazyNamed(() => import('../pages/admin/AdminSettingsPage'), 'AdminSettingsPage');
+const AdminTeacherPage = lazyNamed(() => import('../pages/admin/AdminTeacherPage'), 'AdminTeacherPage');
+const AdminContentPage = lazyNamed(() => import('../pages/admin/AdminContentPage'), 'AdminContentPage');
 
 const ROUTE_TITLES = [
   { path: '/', title: 'BI ONE | Portal Resmi SMP & SMK Bina Ikhwani Bogor' },
@@ -106,15 +112,25 @@ const ADMIN_NAV = [
   { to: '/admin/konten', label: 'Berita, Agenda & Galeri', icon: Newspaper },
   { to: '/admin/guru', label: 'Dewan Guru', icon: Users },
   { to: '/admin/sekolah', label: 'Profil SMP/SMK & Jurusan', icon: Building2 },
+  { to: '/admin/pengaturan', label: 'Pengaturan Admin', icon: Settings },
   { to: '/admin/profil', label: 'Profil Akun Admin', icon: User },
 ];
+
+function PageLoader() {
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+      <LoadingState message="Memuat halaman..." />
+    </div>
+  );
+}
 
 export function AppRouter() {
   return (
     <BrowserRouter>
       <RouteTitleSync />
       <AuthProvider>
-        <Routes>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/profil" element={<ProfilePage />} />
@@ -177,11 +193,13 @@ export function AppRouter() {
             <Route path="konten" element={<AdminContentPage />} />
             <Route path="guru" element={<AdminTeacherPage />} />
             <Route path="sekolah" element={<AdminSchoolPage />} />
+            <Route path="pengaturan" element={<AdminSettingsPage />} />
             <Route path="profil" element={<AccountProfilePage />} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </AuthProvider>
     </BrowserRouter>
   );

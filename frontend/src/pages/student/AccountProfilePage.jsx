@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { authService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
@@ -19,14 +20,35 @@ export function AccountProfilePage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [feedback, setFeedback] = useState('');
 
+  useEffect(() => {
+    if (!user) return;
+    setForm((prev) => ({
+      ...prev,
+      name: user.name || '',
+      phone: user.phone || '',
+    }));
+  }, [user]);
+
+  const roleLabel =
+    user?.role === 'admin' ? 'Administrator' : user?.role === 'teacher' ? 'Dewan Guru' : 'Calon Siswa';
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setFeedback('');
 
     const changingPassword = Boolean(form.new_password || form.new_password_confirmation || form.current_password);
+    const trimmedPhone = form.phone.trim();
     const { valid, errors } = validateRules({
-      name: () => (!form.name.trim() ? 'Nama lengkap wajib diisi.' : ''),
+      name: () => {
+        if (!form.name.trim()) return 'Nama lengkap wajib diisi.';
+        if (form.name.trim().length < 3) return 'Nama lengkap minimal 3 karakter.';
+        return '';
+      },
+      phone: () => {
+        if (trimmedPhone && trimmedPhone.length < 8) return 'Nomor telepon / WhatsApp minimal 8 karakter.';
+        return '';
+      },
       current_password: () =>
         changingPassword && !form.current_password ? 'Kata sandi saat ini wajib diisi.' : '',
       new_password: () => {
@@ -66,7 +88,9 @@ export function AccountProfilePage() {
   return (
     <div className="w-full space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Profil Akun</h1>
+        <h1 className="text-2xl font-extrabold text-slate-900">
+          {user?.role === 'admin' ? 'Profil Akun Administrator' : 'Profil Akun'}
+        </h1>
         <p className="mt-1 text-sm text-slate-600">Perbarui nama, nomor telepon, atau kata sandi akun Anda.</p>
       </div>
 
@@ -96,7 +120,9 @@ export function AccountProfilePage() {
                 <FieldError message={getFieldError(fieldErrors, 'name')} />
               </div>
               <div>
-                <label htmlFor="acc-phone" className="block text-sm font-semibold text-slate-800">Nomor Telepon / WhatsApp</label>
+                <label htmlFor="acc-phone" className="block text-sm font-semibold text-slate-800">
+                  {user?.role === 'admin' ? 'Nomor Telepon / WhatsApp Pribadi' : 'Nomor Telepon / WhatsApp'}
+                </label>
                 <input
                   id="acc-phone"
                   aria-invalid={Boolean(getFieldError(fieldErrors, 'phone'))}
@@ -108,6 +134,15 @@ export function AccountProfilePage() {
                   className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'phone')))}`}
                 />
                 <FieldError message={getFieldError(fieldErrors, 'phone')} />
+                {user?.role === 'admin' ? (
+                  <p className="mt-1 text-xs text-slate-500">
+                    Kontak pribadi akun ini. Nomor WhatsApp tujuan calon siswa PPDB diatur di{' '}
+                    <Link to="/admin/pengaturan" className="font-semibold text-sky-700 hover:underline">
+                      Pengaturan Admin
+                    </Link>
+                    .
+                  </p>
+                ) : null}
               </div>
             </div>
 
@@ -115,44 +150,56 @@ export function AccountProfilePage() {
               <p className="text-sm font-bold text-slate-900">Ubah Kata Sandi (Opsional)</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2">
+                  <label htmlFor="acc-current-password" className="block text-xs font-semibold text-slate-700">
+                    Kata Sandi Saat Ini
+                  </label>
                   <input
+                    id="acc-current-password"
                     type="password"
-                    placeholder="Kata sandi saat ini"
+                    placeholder="Masukkan kata sandi saat ini"
                     aria-invalid={Boolean(getFieldError(fieldErrors, 'current_password'))}
                     value={form.current_password}
                     onChange={(e) => {
                       setForm((f) => ({ ...f, current_password: e.target.value }));
                       setFieldErrors((prev) => withoutFieldError(prev, 'current_password'));
                     }}
-                    className={`min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'current_password')))}`}
+                    className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'current_password')))}`}
                   />
                   <FieldError message={getFieldError(fieldErrors, 'current_password')} />
                 </div>
                 <div>
+                  <label htmlFor="acc-new-password" className="block text-xs font-semibold text-slate-700">
+                    Kata Sandi Baru
+                  </label>
                   <input
+                    id="acc-new-password"
                     type="password"
-                    placeholder="Kata sandi baru (min. 8 karakter)"
+                    placeholder="Minimal 8 karakter"
                     aria-invalid={Boolean(getFieldError(fieldErrors, 'new_password'))}
                     value={form.new_password}
                     onChange={(e) => {
                       setForm((f) => ({ ...f, new_password: e.target.value }));
                       setFieldErrors((prev) => withoutFieldError(prev, 'new_password'));
                     }}
-                    className={`min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'new_password')))}`}
+                    className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'new_password')))}`}
                   />
                   <FieldError message={getFieldError(fieldErrors, 'new_password')} />
                 </div>
                 <div>
+                  <label htmlFor="acc-new-password-confirm" className="block text-xs font-semibold text-slate-700">
+                    Ulangi Kata Sandi Baru
+                  </label>
                   <input
+                    id="acc-new-password-confirm"
                     type="password"
-                    placeholder="Ulangi kata sandi baru"
+                    placeholder="Ketik ulang kata sandi baru"
                     aria-invalid={Boolean(getFieldError(fieldErrors, 'new_password_confirmation'))}
                     value={form.new_password_confirmation}
                     onChange={(e) => {
                       setForm((f) => ({ ...f, new_password_confirmation: e.target.value }));
                       setFieldErrors((prev) => withoutFieldError(prev, 'new_password_confirmation'));
                     }}
-                    className={`min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'new_password_confirmation')))}`}
+                    className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'new_password_confirmation')))}`}
                   />
                   <FieldError message={getFieldError(fieldErrors, 'new_password_confirmation')} />
                 </div>
@@ -170,7 +217,7 @@ export function AccountProfilePage() {
           <dl className="divide-y divide-slate-100 text-xs">
             <div className="flex justify-between gap-2 py-2.5">
               <dt className="text-slate-500">Peran Akun</dt>
-              <dd className="font-semibold text-slate-900">{user?.role === 'admin' ? 'Administrator' : 'Calon Siswa'}</dd>
+              <dd className="font-semibold text-slate-900">{roleLabel}</dd>
             </div>
             <div className="flex justify-between gap-2 py-2.5">
               <dt className="text-slate-500">Email Terdaftar</dt>
@@ -181,9 +228,23 @@ export function AccountProfilePage() {
               <dd className="font-semibold text-emerald-800">Aktif</dd>
             </div>
           </dl>
-          <p className="rounded-xl bg-sky-50 p-3 text-xs leading-relaxed text-sky-900">
-            Gunakan nomor WhatsApp aktif agar panitia PPDB dan sistem komunikasi sekolah dapat menghubungi Anda dengan mudah.
-          </p>
+          {user?.role === 'admin' ? (
+            <div className="space-y-2 rounded-xl bg-sky-50 p-3 text-xs leading-relaxed text-sky-900">
+              <p>
+                Jaga kerahasiaan kata sandi akun Administrator. Untuk mengubah nomor WhatsApp tujuan calon siswa PPDB atau menambah akun admin baru, buka menu Pengaturan Admin.
+              </p>
+              <Link
+                to="/admin/pengaturan"
+                className="inline-flex min-h-9 items-center rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800"
+              >
+                Buka Pengaturan Admin
+              </Link>
+            </div>
+          ) : (
+            <p className="rounded-xl bg-sky-50 p-3 text-xs leading-relaxed text-sky-900">
+              Gunakan nomor WhatsApp aktif agar panitia PPDB dan sistem komunikasi sekolah dapat menghubungi Anda dengan mudah.
+            </p>
+          )}
         </aside>
       </div>
     </div>

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Admin\AdminContentController;
 use App\Http\Controllers\Api\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\Admin\AdminPpdbController;
 use App\Http\Controllers\Api\Admin\AdminSchoolController;
+use App\Http\Controllers\Api\Admin\AdminSettingsController;
 use App\Http\Controllers\Api\Admin\AdminTeacherController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PpdbStudentController;
@@ -77,6 +78,12 @@ Route::prefix('v1')->group(function () {
             Route::post('/teachers', [AdminTeacherController::class, 'store']);
             Route::put('/teachers/{id}', [AdminTeacherController::class, 'update']);
             Route::delete('/teachers/{id}', [AdminTeacherController::class, 'destroy']);
+
+            Route::get('/settings', [AdminSettingsController::class, 'index']);
+            Route::put('/settings/whatsapp', [AdminSettingsController::class, 'updateWhatsapp']);
+            Route::post('/settings/admins', [AdminSettingsController::class, 'storeAdmin']);
+            Route::patch('/settings/admins/{id}', [AdminSettingsController::class, 'updateAdmin']);
+            Route::delete('/settings/admins/{id}', [AdminSettingsController::class, 'destroyAdmin']);
         });
 
     Route::prefix('admin')

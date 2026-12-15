@@ -263,4 +263,24 @@ export const adminService = {
     const { data } = await apiClient.delete(`/admin/events/${id}`);
     return data;
   },
+  async getSettings() {
+    const { data } = await apiClient.get('/admin/settings');
+    return data.data;
+  },
+  async updateWhatsappSettings(targets) {
+    const { data } = await apiClient.put('/admin/settings/whatsapp', { targets });
+    return data;
+  },
+  async createAdminAccount(payload) {
+    const { data } = await apiClient.post('/admin/settings/admins', payload);
+    return data;
+  },
+  async updateAdminAccount(id, payload) {
+    const { data } = await apiClient.patch(`/admin/settings/admins/${id}`, payload);
+    return data;
+  },
+  async deleteAdminAccount(id) {
+    const { data } = await apiClient.delete(`/admin/settings/admins/${id}`);
+    return data;
+  },
 };
