@@ -14,46 +14,53 @@ use App\Models\SchoolProfile;
 use App\Models\Teacher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class PublicContentController extends Controller
 {
+    public const HOME_CACHE_KEY = 'bione_public_home_v1';
+
     public function home(): JsonResponse
     {
-        $profiles = SchoolProfile::orderBy('school_level')->get();
-        $majors = Major::where('is_active', true)->orderBy('id')->get();
-        $latestNews = NewsArticle::with('schoolProfile:id,school_level')
-            ->where('status', 'published')
-            ->latest('published_at')
-            ->take(4)
-            ->get();
-        $upcomingEvents = Event::with('schoolProfile:id,school_level')
-            ->whereIn('status', ['upcoming', 'ongoing'])
-            ->orderBy('start_date')
-            ->take(4)
-            ->get();
-        $galleries = Gallery::with('activity:id,title,category')
-            ->latest('id')
-            ->take(6)
-            ->get();
-        $announcements = Announcement::with('schoolProfile:id,school_level')
-            ->where('status', 'published')
-            ->latest('announcement_date')
-            ->take(3)
-            ->get();
-        $facilities = Facility::with('schoolProfile:id,school_level')
-            ->where('is_published', true)
-            ->take(6)
-            ->get();
+        $payload = Cache::store('file')->remember(self::HOME_CACHE_KEY, 120, function () {
+            $profiles = SchoolProfile::orderBy('school_level')->get();
+            $majors = Major::where('is_active', true)->orderBy('id')->get();
+            $latestNews = NewsArticle::with('schoolProfile:id,school_level')
+                ->where('status', 'published')
+                ->latest('published_at')
+                ->take(4)
+                ->get();
+            $upcomingEvents = Event::with('schoolProfile:id,school_level')
+                ->whereIn('status', ['upcoming', 'ongoing'])
+                ->orderBy('start_date')
+                ->take(4)
+                ->get();
+            $galleries = Gallery::with('activity:id,title,category')
+                ->latest('id')
+                ->take(6)
+                ->get();
+            $announcements = Announcement::with('schoolProfile:id,school_level')
+                ->where('status', 'published')
+                ->latest('announcement_date')
+                ->take(3)
+                ->get();
+            $facilities = Facility::with('schoolProfile:id,school_level')
+                ->where('is_published', true)
+                ->take(6)
+                ->get();
 
-        return $this->ok([
-            'profiles' => $profiles,
-            'majors' => $majors,
-            'latest_news' => $latestNews,
-            'upcoming_events' => $upcomingEvents,
-            'galleries' => $galleries,
-            'announcements' => $announcements,
-            'facilities' => $facilities,
-        ]);
+            return [
+                'profiles' => $profiles,
+                'majors' => $majors,
+                'latest_news' => $latestNews,
+                'upcoming_events' => $upcomingEvents,
+                'galleries' => $galleries,
+                'announcements' => $announcements,
+                'facilities' => $facilities,
+            ];
+        });
+
+        return $this->ok($payload);
     }
 
     public function profiles(Request $request): JsonResponse

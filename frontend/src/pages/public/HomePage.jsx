@@ -11,22 +11,6 @@ export function HomePage() {
     'Gagal memuat ringkasan beranda sekolah.',
   );
 
-  if (loading) {
-    return (
-      <div className="bione-container py-10">
-        <LoadingState message="Memuat beranda BI ONE..." />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="bione-container py-10">
-        <ErrorState message={error} onRetry={load} />
-      </div>
-    );
-  }
-
   const smp = data?.profiles?.find((p) => p.school_level === 'SMP');
   const smk = data?.profiles?.find((p) => p.school_level === 'SMK');
   const majors = data?.majors || [];
@@ -95,12 +79,13 @@ export function HomePage() {
                 width="800"
                 height="500"
                 fetchPriority="high"
+                decoding="async"
                 className="aspect-[16/10] w-full object-cover"
               />
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white px-5 py-3.5">
                 <div className="flex min-w-0 items-center gap-2 text-xs font-medium text-slate-700">
                   <MapPin className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
-                  <span className="break-words">{smp?.address || 'Dramaga, Kabupaten Bogor'}</span>
+                  <span className="break-words">{smp?.address || 'Jl. Cibeureum Petir, Kec. Dramaga, Kabupaten Bogor'}</span>
                 </div>
                 <Link to="/kontak" className="shrink-0 text-xs font-semibold text-sky-700 hover:underline">
                   Lihat Kontak &amp; Lokasi
@@ -110,6 +95,21 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {loading ? (
+        <div className="bione-container py-10">
+          <LoadingState message="Memuat ringkasan unit, berita, dan galeri..." />
+        </div>
+      ) : null}
+
+      {!loading && error ? (
+        <div className="bione-container py-10">
+          <ErrorState message={error} onRetry={load} />
+        </div>
+      ) : null}
+
+      {!loading && !error ? (
+        <>
 
       <section className="bione-container py-12">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -202,6 +202,8 @@ export function HomePage() {
                       alt={item.title}
                       width="480"
                       height="300"
+                      loading="lazy"
+                      decoding="async"
                       className="aspect-[16/10] w-full object-cover"
                     />
                     <div className="flex flex-1 flex-col p-4">
@@ -297,6 +299,8 @@ export function HomePage() {
                 alt={g.title}
                 width="480"
                 height="320"
+                loading="lazy"
+                decoding="async"
                 className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
               />
               <div className="p-3.5">
@@ -328,6 +332,8 @@ export function HomePage() {
                     alt={f.name}
                     width="480"
                     height="300"
+                    loading="lazy"
+                    decoding="async"
                     className="aspect-[16/10] w-full object-cover"
                   />
                   <div className="p-4">
@@ -342,6 +348,8 @@ export function HomePage() {
             </div>
           </div>
         </section>
+      ) : null}
+        </>
       ) : null}
     </div>
   );
