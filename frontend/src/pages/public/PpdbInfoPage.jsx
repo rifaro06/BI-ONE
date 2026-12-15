@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, FileText, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, FileText, ShieldCheck, X } from 'lucide-react';
 import { publicService } from '../../services/api';
+import { storageUrl } from '../../services/apiClient';
 import { useAuth } from '../../context/AuthContext';
 import { formatDateId } from '../../components/common/UI';
 
@@ -16,6 +17,7 @@ const STEPS = [
 export function PpdbInfoPage() {
   const { user } = useAuth();
   const [announcements, setAnnouncements] = useState([]);
+  const [previewPoster, setPreviewPoster] = useState(null);
 
   useEffect(() => {
     publicService.getAnnouncements({ audience: 'ppdb' }).then((res) => setAnnouncements(res.data || [])).catch(() => {});
@@ -142,6 +144,76 @@ export function PpdbInfoPage() {
           </Link>
         </div>
       </div>
+
+      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="mb-4">
+          <h2 className="text-xl font-bold text-slate-900">Poster PPDB &amp; Ekstrakurikuler Resmi</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Klik gambar brosur di bawah ini untuk memperbesar dan membaca rincian ekstrakurikuler serta informasi pendaftaran.
+          </p>
+        </div>
+        <div className="grid gap-6 md:grid-cols-2">
+          {[
+            {
+              src: 'seed/poster-ppdb-resmi.jpg',
+              title: 'Poster Penerimaan Peserta Didik Baru Bina Ikhwani',
+              desc: 'Informasi ajakan pendaftaran siswa-siswi baru SMP & SMK Bina Ikhwani Bogor.',
+            },
+            {
+              src: 'seed/brosur-ppdb-ekskul.jpg',
+              title: 'Informasi Biaya, Persyaratan, Kuota & Ekstrakurikuler',
+              desc: 'Daftar ekstrakurikuler sekolah (Futsal, Badminton, Kaligrafi, Pramuka, Hadrah, Pencak Silat, Bahasa Inggris, Bahasa Arab) beserta rincian persyaratan.',
+            },
+          ].map((poster) => (
+            <button
+              key={poster.src}
+              type="button"
+              onClick={() => setPreviewPoster(poster)}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 text-left transition-all hover:border-sky-300 hover:shadow-sm"
+            >
+              <img
+                src={storageUrl(poster.src)}
+                alt={poster.title}
+                className="aspect-[4/5] w-full object-contain bg-slate-100 p-2 transition-transform duration-300 group-hover:scale-[1.01]"
+              />
+              <div className="border-t border-slate-200 bg-white p-4">
+                <p className="text-sm font-bold text-slate-900 group-hover:text-sky-800">{poster.title}</p>
+                <p className="mt-1 text-xs text-slate-600">{poster.desc}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {previewPoster ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ppdb-poster-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPreviewPoster(null);
+          }}
+        >
+          <div className="animate-panel-in w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-xl">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
+              <p id="ppdb-poster-title" className="truncate font-bold text-slate-900">{previewPoster.title}</p>
+              <button
+                type="button"
+                onClick={() => setPreviewPoster(null)}
+                aria-label="Tutup brosur"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="bg-slate-100">
+              <img src={storageUrl(previewPoster.src)} alt={previewPoster.title} className="max-h-[75vh] w-full object-contain" />
+            </div>
+            <p className="p-4 text-sm text-slate-700">{previewPoster.desc}</p>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

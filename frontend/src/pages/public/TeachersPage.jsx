@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Search, User } from 'lucide-react';
+import { Search, User, X } from 'lucide-react';
 import { publicService } from '../../services/api';
 import { storageUrl } from '../../services/apiClient';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/UI';
@@ -12,6 +12,7 @@ export function TeachersPage() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [previewPhoto, setPreviewPhoto] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -38,6 +39,40 @@ export function TeachersPage() {
       <p className="mt-2 max-w-2xl text-sm text-slate-600">
         Direktori pendidik dan tenaga kependidikan SMP serta SMK Bina Ikhwani Bogor.
       </p>
+
+      <section className="mt-6 grid gap-4 md:grid-cols-2">
+        {[
+          {
+            src: 'seed/yudisium-kelulusan.jpg',
+            title: 'Dewan Guru & Pimpinan Yudisium Bina Ikhwani',
+            desc: 'Kebersamaan pimpinan sekolah dan dewan guru pada kegiatan Yudisium & Tasyakur Kelulusan.',
+          },
+          {
+            src: 'seed/dewan-guru-bersama.jpg',
+            title: 'Keluarga Besar Dewan Guru Bina Ikhwani',
+            desc: 'Foto bersama tenaga pendidik SMP dan SMK Bina Ikhwani Bogor.',
+          },
+        ].map((doc) => (
+          <button
+            key={doc.src}
+            type="button"
+            onClick={() => setPreviewPhoto(doc)}
+            className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition-all hover:border-sky-300 hover:shadow-sm"
+          >
+            <div className="bg-slate-100">
+              <img
+                src={storageUrl(doc.src)}
+                alt={doc.title}
+                className="aspect-[16/9] w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+            </div>
+            <div className="p-4">
+              <p className="text-sm font-bold text-slate-900 group-hover:text-sky-800">{doc.title}</p>
+              <p className="mt-1 text-xs text-slate-600">{doc.desc}</p>
+            </div>
+          </button>
+        ))}
+      </section>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2">
@@ -142,6 +177,36 @@ export function TeachersPage() {
           </div>
         ) : null}
       </div>
+
+      {previewPhoto ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="teacher-photo-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPreviewPhoto(null);
+          }}
+        >
+          <div className="animate-panel-in w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-xl">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
+              <p id="teacher-photo-title" className="truncate font-bold text-slate-900">{previewPhoto.title}</p>
+              <button
+                type="button"
+                onClick={() => setPreviewPhoto(null)}
+                aria-label="Tutup pratinjau"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="bg-slate-100">
+              <img src={storageUrl(previewPhoto.src)} alt={previewPhoto.title} className="max-h-[75vh] w-full object-contain" />
+            </div>
+            <p className="p-4 text-sm text-slate-700">{previewPhoto.desc}</p>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
