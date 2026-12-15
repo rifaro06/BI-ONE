@@ -48,3 +48,8 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Instruksi lokal & paket dokumentasi Drive (tidak diunggah ke GitHub)
+AGENTS.md
+google-drive-package/
+*.xlsx
