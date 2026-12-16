@@ -209,7 +209,7 @@ export function PpdbFormPage() {
           e.preventDefault();
           save('draft');
         }}
-        className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 xl:col-span-8"
+        className="min-w-0 space-y-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 xl:col-span-8"
       >
         <div>
           <h2 className="text-lg font-bold text-slate-900">1. Pilihan Jenjang Pendidikan</h2>
@@ -483,7 +483,7 @@ export function PpdbFormPage() {
         )}
       </form>
 
-      <div className="space-y-6 xl:col-span-4">
+      <div className="min-w-0 space-y-6 xl:col-span-4">
         <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
           <h2 className="text-base font-bold text-slate-900">Panduan Singkat Pengisian</h2>
           <ul className="space-y-2 text-xs leading-relaxed text-slate-600">
