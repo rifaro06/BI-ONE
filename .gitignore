@@ -53,3 +53,5 @@ Thumbs.db
 AGENTS.md
 google-drive-package/
 *.xlsx
+!DOKUMEN/
+!DOKUMEN/**/*.xlsx
