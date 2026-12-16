@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Building2, Calendar, FileText, Image, Newspaper, User } from 'lucide-react';
+import { ArrowRight, Building2, Calendar, ClipboardList, FileText, Image, Newspaper, User } from 'lucide-react';
 import { teacherService } from '../../services/api';
 import { useAsyncFetch } from '../../hooks/useAsyncFetch';
 import { ErrorState, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
@@ -122,6 +122,13 @@ export function TeacherOverviewPage() {
             Pilih menu di bawah ini untuk memperbarui konten publik atau informasi sekolah.
           </p>
           <div className="mt-4 space-y-2.5">
+            <Link to="/guru/ppdb" className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50/50 p-3.5 text-sm font-semibold text-slate-900 transition-colors hover:border-sky-400 hover:bg-sky-50">
+              <span className="flex items-center gap-2.5">
+                <ClipboardList className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
+                Pusat Data, Filter &amp; Ekspor PPDB
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+            </Link>
             <Link to="/guru/konten?tab=news" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-300 hover:bg-slate-50">
               <span className="flex items-center gap-2.5">
                 <Newspaper className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />

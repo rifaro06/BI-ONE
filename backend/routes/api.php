@@ -68,12 +68,6 @@ Route::prefix('v1')->group(function () {
         ->group(function () {
             Route::get('/dashboard', [AdminDashboardController::class, 'index']);
 
-            Route::get('/ppdb/registrations', [AdminPpdbController::class, 'index']);
-            Route::get('/ppdb/registrations/{id}', [AdminPpdbController::class, 'show']);
-            Route::get('/ppdb/documents/{documentId}/file', [AdminPpdbController::class, 'file']);
-            Route::patch('/ppdb/documents/{documentId}/verify', [AdminPpdbController::class, 'verifyDocument']);
-            Route::patch('/ppdb/registrations/{id}/status', [AdminPpdbController::class, 'updateStatus']);
-
             Route::get('/teachers', [AdminTeacherController::class, 'index']);
             Route::post('/teachers', [AdminTeacherController::class, 'store']);
             Route::put('/teachers/{id}', [AdminTeacherController::class, 'update']);
@@ -89,6 +83,16 @@ Route::prefix('v1')->group(function () {
     Route::prefix('admin')
         ->middleware(['auth:sanctum', 'role:admin,teacher'])
         ->group(function () {
+            Route::get('/ppdb/options', [AdminPpdbController::class, 'options']);
+            Route::get('/ppdb/registrations', [AdminPpdbController::class, 'index']);
+            Route::post('/ppdb/registrations', [AdminPpdbController::class, 'storeManual']);
+            Route::get('/ppdb/registrations/export', [AdminPpdbController::class, 'export']);
+            Route::get('/ppdb/registrations/{id}', [AdminPpdbController::class, 'show']);
+            Route::delete('/ppdb/registrations/{id}', [AdminPpdbController::class, 'destroy']);
+            Route::get('/ppdb/documents/{documentId}/file', [AdminPpdbController::class, 'file']);
+            Route::patch('/ppdb/documents/{documentId}/verify', [AdminPpdbController::class, 'verifyDocument']);
+            Route::patch('/ppdb/registrations/{id}/status', [AdminPpdbController::class, 'updateStatus']);
+
             Route::get('/school-profiles', [AdminSchoolController::class, 'profiles']);
             Route::put('/school-profiles/{id}', [AdminSchoolController::class, 'updateProfile']);
 

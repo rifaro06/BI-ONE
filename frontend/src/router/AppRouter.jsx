@@ -101,6 +101,7 @@ const STUDENT_NAV = [
 
 const TEACHER_NAV = [
   { to: '/guru/dashboard', label: 'Ringkasan', icon: LayoutDashboard, end: true },
+  { to: '/guru/ppdb', label: 'Data & Verifikasi PPDB', icon: ClipboardList },
   { to: '/guru/konten', label: 'Berita, Agenda & Galeri', icon: Newspaper },
   { to: '/guru/sekolah', label: 'Profil SMP/SMK & Jurusan', icon: Building2 },
   { to: '/guru/profil', label: 'Profil Guru Saya', icon: User },
@@ -173,6 +174,8 @@ export function AppRouter() {
             }
           >
             <Route path="/guru/dashboard" element={<TeacherOverviewPage />} />
+            <Route path="/guru/ppdb" element={<AdminPpdbListPage />} />
+            <Route path="/guru/ppdb/:id" element={<AdminPpdbDetailPage />} />
             <Route path="/guru/konten" element={<AdminContentPage />} />
             <Route path="/guru/sekolah" element={<AdminSchoolPage />} />
             <Route path="/guru/profil" element={<TeacherDashboardPage />} />

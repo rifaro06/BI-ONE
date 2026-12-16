@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Eye, XCircle } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { adminService } from '../../services/api';
 import { extractErrorMessage, extractFieldErrors, fetchAuthorizedBlobUrl } from '../../services/apiClient';
 import { ErrorState, FeedbackBanner, FieldError, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
@@ -8,6 +9,8 @@ import { getFieldError, inputBorderClass, withoutFieldError } from '../../utils/
 
 export function AdminPpdbDetailPage() {
   const { id } = useParams();
+  const { user } = useAuth();
+  const ppdbBasePath = user?.role === 'teacher' ? '/guru/ppdb' : '/admin/ppdb';
   const [reg, setReg] = useState(null);
   const [statusValue, setStatusValue] = useState('Menunggu Verifikasi');
   const [statusNotes, setStatusNotes] = useState('');
@@ -94,7 +97,7 @@ export function AdminPpdbDetailPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link to="/admin/ppdb" className="inline-flex items-center gap-2 text-sm font-semibold text-sky-700 hover:underline">
+        <Link to={ppdbBasePath} className="inline-flex items-center gap-2 text-sm font-semibold text-sky-700 hover:underline">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Kembali ke Daftar Pendaftar
         </Link>

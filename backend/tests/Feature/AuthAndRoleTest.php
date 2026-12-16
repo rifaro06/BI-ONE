@@ -65,13 +65,17 @@ class AuthAndRoleTest extends TestCase
             ->getJson('/api/v1/ppdb/my-registration')
             ->assertForbidden();
 
+        $this->actingAs($student, 'sanctum')
+            ->getJson('/api/v1/admin/ppdb/registrations')
+            ->assertForbidden();
+
         $this->actingAs($teacher, 'sanctum')
             ->getJson('/api/v1/admin/dashboard')
             ->assertForbidden();
 
         $this->actingAs($teacher, 'sanctum')
             ->getJson('/api/v1/admin/ppdb/registrations')
-            ->assertForbidden();
+            ->assertOk();
 
         $this->actingAs($teacher, 'sanctum')
             ->getJson('/api/v1/admin/teachers')

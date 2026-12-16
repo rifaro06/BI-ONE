@@ -115,9 +115,39 @@ export const adminService = {
     const { data } = await apiClient.get('/admin/dashboard');
     return data.data;
   },
+  async getPpdbOptions() {
+    const { data } = await apiClient.get('/admin/ppdb/options');
+    return data.data;
+  },
   async getRegistrations(params = {}) {
     const { data } = await apiClient.get('/admin/ppdb/registrations', { params });
     return data;
+  },
+  async createManualRegistration(payload) {
+    const { data } = await apiClient.post('/admin/ppdb/registrations', payload);
+    return data;
+  },
+  async deleteRegistration(id) {
+    const { data } = await apiClient.delete(`/admin/ppdb/registrations/${id}`);
+    return data;
+  },
+  async exportRegistrationsExcel(params = {}) {
+    const response = await apiClient.get('/admin/ppdb/registrations/export', {
+      params,
+      responseType: 'blob',
+    });
+    const disposition = response.headers['content-disposition'] || '';
+    const match = disposition.match(/filename="?([^";]+)"?/i);
+    const filename = match?.[1] || 'Data-PPDB-BI-ONE.xlsx';
+    const blobUrl = URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+    return filename;
   },
   async getRegistrationDetail(id) {
     const { data } = await apiClient.get(`/admin/ppdb/registrations/${id}`);
