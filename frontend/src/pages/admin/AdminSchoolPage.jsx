@@ -5,6 +5,7 @@ import { extractErrorMessage, extractFieldErrors, storageUrl } from '../../servi
 import { useObjectUrl } from '../../hooks/useObjectUrl';
 import { scrollToElement } from '../../utils/scroll';
 import { ConfirmModal, ErrorState, FeedbackBanner, FieldError, LoadingState } from '../../components/common/UI';
+import { FileDropzone } from '../../components/common/FileDropzone';
 import {
   getFieldError,
   inputBorderClass,
@@ -492,16 +493,18 @@ export function AdminSchoolPage() {
             </div>
             <input value={facForm.description} onChange={(e) => setFacForm((f) => ({ ...f, description: e.target.value }))} placeholder="Deskripsi fasilitas" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-xs" />
             <div>
-              <input
-                type="file"
+              <FileDropzone
+                id="facility_image"
+                label="Foto Fasilitas (Opsional, maks. 2 MB)"
                 accept=".jpg,.jpeg,.png,.webp"
-                onChange={(e) => {
-                  setFacImage(e.target.files?.[0] || null);
+                maxSizeMb={2}
+                file={facImage}
+                error={getFieldError(facErrors, 'image')}
+                onFileSelect={(picked) => {
+                  setFacImage(picked);
                   setFacErrors((prev) => withoutFieldError(prev, 'image'));
                 }}
-                className="block w-full text-xs"
               />
-              <FieldError message={getFieldError(facErrors, 'image')} />
               {facPreviewUrl ? (
                 <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1.5">
                   <img src={facPreviewUrl} alt="Pratinjau foto fasilitas" className="max-h-36 w-full rounded-lg object-cover" />

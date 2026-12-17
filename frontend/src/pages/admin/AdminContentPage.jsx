@@ -6,6 +6,7 @@ import { extractErrorMessage, extractFieldErrors, storageUrl } from '../../servi
 import { useObjectUrl } from '../../hooks/useObjectUrl';
 import { scrollToElement } from '../../utils/scroll';
 import { ConfirmModal, ErrorState, FeedbackBanner, FieldError, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
+import { FileDropzone } from '../../components/common/FileDropzone';
 import { getFieldError, inputBorderClass, validateRules, withoutFieldError } from '../../utils/formValidation';
 
 const VALID_TABS = ['news', 'announcements', 'events', 'activities', 'galleries'];
@@ -400,16 +401,18 @@ export function AdminContentPage() {
               <FieldError message={getFieldError(fieldErrors, 'content')} />
             </div>
             <div>
-              <input
-                type="file"
+              <FileDropzone
+                id="news_thumbnail"
+                label="Gambar Berita (Opsional, maks. 2 MB)"
                 accept=".jpg,.jpeg,.png,.webp"
-                onChange={(e) => {
-                  setNewsFile(e.target.files?.[0] || null);
+                maxSizeMb={2}
+                file={newsFile}
+                error={getFieldError(fieldErrors, 'thumbnail')}
+                onFileSelect={(picked) => {
+                  setNewsFile(picked);
                   setFieldErrors((prev) => withoutFieldError(prev, 'thumbnail'));
                 }}
-                className="block w-full text-xs"
               />
-              <FieldError message={getFieldError(fieldErrors, 'thumbnail')} />
               {newsPreviewUrl ? (
                 <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1.5">
                   <img src={newsPreviewUrl} alt="Pratinjau gambar berita" className="max-h-36 w-full rounded-lg object-cover" />
@@ -714,15 +717,13 @@ export function AdminContentPage() {
             </div>
             <textarea rows={3} value={actForm.description} onChange={(e) => setActForm((f) => ({ ...f, description: e.target.value }))} placeholder="Deskripsi kegiatan..." className="w-full rounded-xl border border-slate-300 p-3 text-xs" />
             <div>
-              <label htmlFor="activity_cover" className="block text-xs font-semibold text-slate-600 mb-1">
-                Foto Sampul Kegiatan (Opsional, maks. 2 MB)
-              </label>
-              <input
+              <FileDropzone
                 id="activity_cover"
-                type="file"
+                label="Foto Sampul Kegiatan (Opsional, maks. 2 MB)"
                 accept=".jpg,.jpeg,.png,.webp"
-                onChange={(e) => setActFile(e.target.files?.[0] || null)}
-                className="block w-full text-xs"
+                maxSizeMb={2}
+                file={actFile}
+                onFileSelect={(picked) => setActFile(picked)}
               />
               {actPreviewUrl ? (
                 <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1.5">
@@ -821,21 +822,18 @@ export function AdminContentPage() {
               />
             </div>
             <div>
-              <label htmlFor="gal_image" className="block text-xs font-semibold text-slate-600 mb-1">
-                {galForm.id ? 'Ganti File Foto (Opsional, maks. 2 MB)' : 'File Foto (Wajib, maks. 2 MB)'}
-              </label>
-              <input
+              <FileDropzone
                 id="gal_image"
-                type="file"
+                label={galForm.id ? 'Ganti File Foto (Opsional, maks. 2 MB)' : 'File Foto (Wajib, maks. 2 MB)'}
                 accept=".jpg,.jpeg,.png,.webp"
-                aria-invalid={Boolean(getFieldError(fieldErrors, 'image'))}
-                onChange={(e) => {
-                  setGalFile(e.target.files?.[0] || null);
+                maxSizeMb={2}
+                file={galFile}
+                error={getFieldError(fieldErrors, 'image')}
+                onFileSelect={(picked) => {
+                  setGalFile(picked);
                   setFieldErrors((prev) => withoutFieldError(prev, 'image'));
                 }}
-                className="block w-full text-xs"
               />
-              <FieldError message={getFieldError(fieldErrors, 'image')} />
               {galPreviewUrl ? (
                 <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1.5">
                   <img src={galPreviewUrl} alt="Pratinjau foto galeri" className="max-h-40 w-full rounded-lg object-contain" />

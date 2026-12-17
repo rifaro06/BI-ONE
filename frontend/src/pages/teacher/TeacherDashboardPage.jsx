@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, extractFieldErrors, storageUrl } from '../../services/apiClient';
 import { useObjectUrl } from '../../hooks/useObjectUrl';
 import { ErrorState, FeedbackBanner, FieldError, LoadingState, StatusBadge } from '../../components/common/UI';
+import { FileDropzone } from '../../components/common/FileDropzone';
 import { getFieldError, inputBorderClass, isValidEmail, validateRules, withoutFieldError } from '../../utils/formValidation';
 
 export function TeacherDashboardPage() {
@@ -190,19 +191,19 @@ export function TeacherDashboardPage() {
             />
             <FieldError message={getFieldError(fieldErrors, 'contact_email')} />
           </div>
-          <div>
-            <label htmlFor="t-photo" className="block text-sm font-semibold text-slate-800">Foto Profil (JPG/PNG/WebP, maks. 2 MB)</label>
-            <input
+          <div className="sm:col-span-2">
+            <FileDropzone
               id="t-photo"
-              type="file"
+              label="Foto Profil (JPG/PNG/WebP, maks. 2 MB)"
               accept=".jpg,.jpeg,.png,.webp"
-              onChange={(e) => {
-                setPhotoFile(e.target.files?.[0] || null);
+              maxSizeMb={2}
+              file={photoFile}
+              error={getFieldError(fieldErrors, 'photo')}
+              onFileSelect={(picked) => {
+                setPhotoFile(picked);
                 setFieldErrors((prev) => withoutFieldError(prev, 'photo'));
               }}
-              className="mt-1 block w-full text-xs text-slate-700"
             />
-            <FieldError message={getFieldError(fieldErrors, 'photo')} />
             {photoPreviewUrl || teacher?.photo ? (
               <div className="mt-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2">
                 <img
