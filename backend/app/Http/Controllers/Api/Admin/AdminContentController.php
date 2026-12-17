@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Http\Controllers\Api\PublicContentController;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\Announcement;
@@ -10,6 +11,7 @@ use App\Models\Gallery;
 use App\Models\NewsArticle;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -48,6 +50,8 @@ class AdminContentController extends Controller
             'published_at' => $validated['status'] === 'published' ? now() : null,
         ]);
 
+        $this->clearHomeCache();
+
         return $this->ok($article, 'Berita berhasil disimpan.', 201);
     }
 
@@ -66,9 +70,7 @@ class AdminContentController extends Controller
         ]);
 
         if ($request->hasFile('thumbnail')) {
-            if ($article->thumbnail && Storage::disk('public')->exists($article->thumbnail) && ! str_starts_with($article->thumbnail, 'seed/')) {
-                Storage::disk('public')->delete($article->thumbnail);
-            }
+            $this->deleteManagedFile($article->thumbnail);
             $article->thumbnail = $request->file('thumbnail')->store('news', 'public');
         }
 
@@ -86,6 +88,7 @@ class AdminContentController extends Controller
             $article->published_at = now();
         }
         $article->save();
+        $this->clearHomeCache();
 
         return $this->ok($article, 'Berita berhasil diperbarui.');
     }
@@ -93,10 +96,9 @@ class AdminContentController extends Controller
     public function newsDestroy(int $id): JsonResponse
     {
         $article = NewsArticle::findOrFail($id);
-        if ($article->thumbnail && Storage::disk('public')->exists($article->thumbnail) && ! str_starts_with($article->thumbnail, 'seed/')) {
-            Storage::disk('public')->delete($article->thumbnail);
-        }
+        $this->deleteManagedFile($article->thumbnail);
         $article->delete();
+        $this->clearHomeCache();
 
         return $this->ok(null, 'Berita berhasil dihapus.');
     }
@@ -121,6 +123,7 @@ class AdminContentController extends Controller
             ...$validated,
             'user_id' => $request->user()->id,
         ]);
+        $this->clearHomeCache();
 
         return $this->ok($item, 'Pengumuman berhasil disimpan.', 201);
     }
@@ -138,6 +141,7 @@ class AdminContentController extends Controller
         ]);
 
         $item->update($validated);
+        $this->clearHomeCache();
 
         return $this->ok($item, 'Pengumuman berhasil diperbarui.');
     }
@@ -145,6 +149,7 @@ class AdminContentController extends Controller
     public function announcementsDestroy(int $id): JsonResponse
     {
         Announcement::findOrFail($id)->delete();
+        $this->clearHomeCache();
 
         return $this->ok(null, 'Pengumuman berhasil dihapus.');
     }
@@ -172,6 +177,7 @@ class AdminContentController extends Controller
         }
 
         $activity = Activity::create($validated);
+        $this->clearHomeCache();
 
         return $this->ok($activity, 'Kegiatan berhasil ditambahkan.', 201);
     }
@@ -190,9 +196,7 @@ class AdminContentController extends Controller
         ]);
 
         if ($request->hasFile('cover_image')) {
-            if ($activity->cover_image && Storage::disk('public')->exists($activity->cover_image)) {
-                Storage::disk('public')->delete($activity->cover_image);
-            }
+            $this->deleteManagedFile($activity->cover_image);
             $validated['cover_image'] = $request->file('cover_image')->store('activities', 'public');
         }
         if ($activity->title !== $validated['title']) {
@@ -200,6 +204,7 @@ class AdminContentController extends Controller
         }
 
         $activity->update($validated);
+        $this->clearHomeCache();
 
         return $this->ok($activity, 'Kegiatan berhasil diperbarui.');
     }
@@ -207,10 +212,9 @@ class AdminContentController extends Controller
     public function activitiesDestroy(int $id): JsonResponse
     {
         $activity = Activity::findOrFail($id);
-        if ($activity->cover_image && Storage::disk('public')->exists($activity->cover_image)) {
-            Storage::disk('public')->delete($activity->cover_image);
-        }
+        $this->deleteManagedFile($activity->cover_image);
         $activity->delete();
+        $this->clearHomeCache();
 
         return $this->ok(null, 'Kegiatan berhasil dihapus.');
     }
@@ -240,16 +244,45 @@ class AdminContentController extends Controller
             'taken_at' => $validated['taken_at'] ?? now()->toDateString(),
         ]);
 
+        $this->clearHomeCache();
+
         return $this->ok($gallery->load('activity:id,title,category'), 'Foto galeri berhasil diunggah.', 201);
+    }
+
+    public function galleriesUpdate(Request $request, int $id): JsonResponse
+    {
+        $gallery = Gallery::findOrFail($id);
+        $validated = $request->validate([
+            'activity_id' => ['nullable', 'exists:activities,id'],
+            'title' => ['required', 'string', 'max:150'],
+            'caption' => ['nullable', 'string', 'max:255'],
+            'taken_at' => ['nullable', 'date'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        if ($request->hasFile('image')) {
+            $this->deleteManagedFile($gallery->image_path);
+            $gallery->image_path = $request->file('image')->store('galleries', 'public');
+        }
+
+        $gallery->activity_id = $validated['activity_id'] ?? null;
+        $gallery->title = $validated['title'];
+        $gallery->caption = $validated['caption'] ?? null;
+        if (! empty($validated['taken_at'])) {
+            $gallery->taken_at = $validated['taken_at'];
+        }
+        $gallery->save();
+        $this->clearHomeCache();
+
+        return $this->ok($gallery->load('activity:id,title,category'), 'Foto galeri berhasil diperbarui.');
     }
 
     public function galleriesDestroy(int $id): JsonResponse
     {
         $gallery = Gallery::findOrFail($id);
-        if ($gallery->image_path && Storage::disk('public')->exists($gallery->image_path) && ! str_starts_with($gallery->image_path, 'seed/')) {
-            Storage::disk('public')->delete($gallery->image_path);
-        }
+        $this->deleteManagedFile($gallery->image_path);
         $gallery->delete();
+        $this->clearHomeCache();
 
         return $this->ok(null, 'Foto galeri berhasil dihapus.');
     }
@@ -272,6 +305,7 @@ class AdminContentController extends Controller
         ]);
 
         $event = Event::create($validated);
+        $this->clearHomeCache();
 
         return $this->ok($event, 'Agenda berhasil ditambahkan.', 201);
     }
@@ -290,6 +324,7 @@ class AdminContentController extends Controller
         ]);
 
         $event->update($validated);
+        $this->clearHomeCache();
 
         return $this->ok($event, 'Agenda berhasil diperbarui.');
     }
@@ -297,6 +332,7 @@ class AdminContentController extends Controller
     public function eventsDestroy(int $id): JsonResponse
     {
         Event::findOrFail($id)->delete();
+        $this->clearHomeCache();
 
         return $this->ok(null, 'Agenda berhasil dihapus.');
     }
@@ -317,5 +353,23 @@ class AdminContentController extends Controller
         }
 
         return $slug;
+    }
+
+    private function deleteManagedFile(?string $path): void
+    {
+        if (! $path) {
+            return;
+        }
+        if (str_starts_with($path, 'foto/') || str_starts_with($path, 'seed/')) {
+            return;
+        }
+        if (Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
+        }
+    }
+
+    private function clearHomeCache(): void
+    {
+        Cache::store('file')->forget(PublicContentController::HOME_CACHE_KEY);
     }
 }

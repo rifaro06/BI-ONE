@@ -123,6 +123,7 @@ Route::prefix('v1')->group(function () {
 
             Route::get('/galleries', [AdminContentController::class, 'galleriesIndex']);
             Route::post('/galleries', [AdminContentController::class, 'galleriesStore']);
+            Route::put('/galleries/{id}', [AdminContentController::class, 'galleriesUpdate']);
             Route::delete('/galleries/{id}', [AdminContentController::class, 'galleriesDestroy']);
 
             Route::get('/events', [AdminContentController::class, 'eventsIndex']);

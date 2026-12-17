@@ -40,17 +40,22 @@ export function TeachersPage() {
         Direktori pendidik dan tenaga kependidikan SMP serta SMK Bina Ikhwani Bogor.
       </p>
 
-      <section className="mt-6 grid gap-4 md:grid-cols-2">
+      <section className="mt-6 grid gap-4 md:grid-cols-3">
         {[
           {
-            src: 'seed/yudisium-kelulusan.jpg',
+            src: 'foto/yudisium-kelulusan.jpg',
             title: 'Dewan Guru & Pimpinan Yudisium Bina Ikhwani',
             desc: 'Kebersamaan pimpinan sekolah dan dewan guru pada kegiatan Yudisium & Tasyakur Kelulusan.',
           },
           {
-            src: 'seed/dewan-guru-bersama.jpg',
+            src: 'foto/dewan-guru-bersama.jpg',
             title: 'Keluarga Besar Dewan Guru Bina Ikhwani',
             desc: 'Foto bersama tenaga pendidik SMP dan SMK Bina Ikhwani Bogor.',
+          },
+          {
+            src: 'foto/peringatan-hari-guru.jpg',
+            title: 'Apresiasi Dewan Guru pada Hari Guru',
+            desc: 'Momen penghargaan bagi dewan guru SMP dan SMK Bina Ikhwani Bogor.',
           },
         ].map((doc) => (
           <button

@@ -263,6 +263,13 @@ export const adminService = {
     });
     return data;
   },
+  async updateActivity(id, formData) {
+    formData.append('_method', 'PUT');
+    const { data } = await apiClient.post(`/admin/activities/${id}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return data;
+  },
   async deleteActivity(id) {
     const { data } = await apiClient.delete(`/admin/activities/${id}`);
     return data;
@@ -273,6 +280,13 @@ export const adminService = {
   },
   async createGallery(formData) {
     const { data } = await apiClient.post('/admin/galleries', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return data;
+  },
+  async updateGallery(id, formData) {
+    formData.append('_method', 'PUT');
+    const { data } = await apiClient.post(`/admin/galleries/${id}`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
     return data;

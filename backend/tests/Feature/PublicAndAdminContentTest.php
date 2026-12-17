@@ -79,4 +79,25 @@ class PublicAndAdminContentTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.article.title', 'Uji Terbit Berita Sekolah');
     }
+
+    public function test_public_galleries_filter_by_category_and_teacher_can_update_gallery_caption(): void
+    {
+        $teacherUser = User::where('role', 'teacher')->firstOrFail();
+
+        $res = $this->getJson('/api/v1/public/galleries?category=Akademik')->assertOk();
+        $galleries = collect($res->json('data'));
+        $this->assertGreaterThan(0, $galleries->count());
+        foreach ($galleries as $item) {
+            $this->assertSame('Akademik', $item['activity']['category']);
+        }
+
+        $firstId = $galleries->first()['id'];
+        $this->actingAs($teacherUser, 'sanctum')
+            ->putJson("/api/v1/admin/galleries/{$firstId}", [
+                'title' => 'Judul Galeri Diperbarui',
+                'caption' => 'Deskripsi foto kegiatan diperbarui oleh guru.',
+            ])->assertOk()
+            ->assertJsonPath('data.title', 'Judul Galeri Diperbarui')
+            ->assertJsonPath('data.caption', 'Deskripsi foto kegiatan diperbarui oleh guru.');
+    }
 }

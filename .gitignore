@@ -33,9 +33,9 @@ backend/storage/app/private/*
 !backend/storage/app/private/.gitignore
 backend/storage/app/public/*
 !backend/storage/app/public/.gitignore
-!backend/storage/app/public/seed/
-!backend/storage/app/public/seed/*.png
-!backend/storage/app/public/seed/*.jpg
+!backend/storage/app/public/foto/
+!backend/storage/app/public/foto/*.png
+!backend/storage/app/public/foto/*.jpg
 backend/storage/logs/*.log
 !backend/storage/logs/.gitignore
 backend/storage/framework/cache/data/*

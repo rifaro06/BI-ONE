@@ -155,12 +155,12 @@ export function PpdbInfoPage() {
         <div className="grid gap-6 md:grid-cols-2">
           {[
             {
-              src: 'seed/poster-ppdb-resmi.jpg',
+              src: 'foto/poster-ppdb-resmi.jpg',
               title: 'Poster Penerimaan Peserta Didik Baru Bina Ikhwani',
               desc: 'Informasi ajakan pendaftaran siswa-siswi baru SMP & SMK Bina Ikhwani Bogor.',
             },
             {
-              src: 'seed/brosur-ppdb-ekskul.jpg',
+              src: 'foto/brosur-ppdb-ekskul.jpg',
               title: 'Informasi Biaya, Persyaratan, Kuota & Ekstrakurikuler',
               desc: 'Daftar ekstrakurikuler sekolah (Futsal, Badminton, Kaligrafi, Pramuka, Hadrah, Pencak Silat, Bahasa Inggris, Bahasa Arab) beserta rincian persyaratan.',
             },

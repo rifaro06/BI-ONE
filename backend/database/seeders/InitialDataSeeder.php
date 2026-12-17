@@ -137,12 +137,14 @@ class InitialDataSeeder extends Seeder
             ]
         );
 
-        // Bersihkan entri lama yang masih memakai istilah non-sekolah atau aset ilustrasi lama.
+        // Bersihkan entri lama yang masih memakai istilah non-sekolah atau path aset lama (ilustrasi / seed/).
         Facility::where('name', 'Ruang Belajar & Lingkungan Kampus')->delete();
-        Facility::where('image_path', 'like', 'seed/ilustrasi-%')->delete();
+        Facility::where('name', 'Laboratorium Praktik Kejuruan SMK')->whereNull('image_path')->delete();
+        Facility::where('image_path', 'like', '%ilustrasi-%')->orWhere('image_path', 'like', 'seed/%')->delete();
         Gallery::where('title', 'Suasana Lingkungan Kampus Bina Ikhwani')->delete();
-        Gallery::where('image_path', 'like', 'seed/ilustrasi-%')->delete();
-        Activity::where('cover_image', 'like', 'seed/ilustrasi-%')->delete();
+        Gallery::where('image_path', 'like', '%ilustrasi-%')->orWhere('image_path', 'like', 'seed/%')->delete();
+        Activity::where('cover_image', 'like', '%ilustrasi-%')->orWhere('cover_image', 'like', 'seed/%')->delete();
+        NewsArticle::where('thumbnail', 'like', 'seed/%')->delete();
 
         $facilitiesData = [
             [
@@ -150,42 +152,42 @@ class InitialDataSeeder extends Seeder
                 'school_profile_id' => null,
                 'category' => 'Pembelajaran',
                 'description' => 'Lingkungan gedung bertingkat dan lapangan utama yang mendukung kegiatan belajar bersama siswa SMP dan SMK Bina Ikhwani Bogor.',
-                'image_path' => 'seed/sekolah-lapangan.jpg',
+                'image_path' => 'foto/sekolah-lapangan.jpg',
             ],
             [
                 'name' => 'Laboratorium Komputer & Praktik SMK',
                 'school_profile_id' => $smk->id,
                 'category' => 'Praktik Kejuruan',
                 'description' => 'Fasilitas komputer dan ruang praktik kerja untuk mendukung penguasaan keterampilan siswa SMKS Bina Ikhwani Dramaga.',
-                'image_path' => 'seed/lab-komputer-smk.jpg',
+                'image_path' => 'foto/lab-komputer-smk.jpg',
             ],
             [
                 'name' => 'Perpustakaan & Pojok Literasi',
                 'school_profile_id' => null,
                 'category' => 'Literasi & Karakter',
                 'description' => 'Area literasi dan kegiatan Islamic Book Fair yang mendukung budaya membaca serta pembinaan karakter keislaman di lingkungan sekolah.',
-                'image_path' => 'seed/bazar-literasi.jpg',
+                'image_path' => 'foto/bazar-literasi.jpg',
             ],
             [
                 'name' => 'Ruang Layanan Informasi & PPDB',
                 'school_profile_id' => null,
                 'category' => 'Layanan Sekolah',
                 'description' => 'Layanan informasi terpadu bagi orang tua dan calon peserta didik terkait program sekolah, ekstrakurikuler, serta pendaftaran PPDB.',
-                'image_path' => 'seed/layanan-ppdb-card.jpg',
+                'image_path' => 'foto/layanan-ppdb-card.jpg',
             ],
             [
                 'name' => 'Aula & Area Pembinaan Bersama',
                 'school_profile_id' => null,
                 'category' => 'Kegiatan Bersama',
                 'description' => 'Area pertemuan untuk kegiatan yudisium, tasyakur kelulusan, pembinaan peserta didik, serta agenda resmi sekolah bersama dewan guru.',
-                'image_path' => 'seed/yudisium-kelulusan.jpg',
+                'image_path' => 'foto/yudisium-kelulusan.jpg',
             ],
             [
                 'name' => 'Ruang Praktik Bisnis & Perkantoran SMK',
                 'school_profile_id' => $smk->id,
                 'category' => 'Praktik Kejuruan',
                 'description' => 'Sarana praktik komputer, administrasi perkantoran (OTKP), serta pemasaran terapan (BDP) bagi peserta didik jenjang SMK.',
-                'image_path' => 'seed/ruang-praktik-smk.jpg',
+                'image_path' => 'foto/ruang-praktik-smk.jpg',
             ],
         ];
 
@@ -202,7 +204,7 @@ class InitialDataSeeder extends Seeder
             );
         }
 
-        $activity = Activity::updateOrCreate(
+        $actKeislaman = Activity::updateOrCreate(
             ['slug' => 'pembiasaan-karakter-islami-bina-ikhwani'],
             [
                 'school_profile_id' => null,
@@ -210,12 +212,25 @@ class InitialDataSeeder extends Seeder
                 'description' => 'Program pembinaan rutin dan bazar literasi untuk menumbuhkan karakter Islami, adab, kedisiplinan, dan budaya membaca siswa SMP dan SMK Bina Ikhwani Bogor.',
                 'category' => 'Keislaman & Karakter',
                 'activity_date' => now()->subDays(10)->toDateString(),
-                'cover_image' => 'seed/bazar-literasi.jpg',
+                'cover_image' => 'foto/bazar-literasi.jpg',
                 'is_published' => true,
             ]
         );
 
-        Activity::updateOrCreate(
+        $actMaulid = Activity::updateOrCreate(
+            ['slug' => 'peringatan-maulid-dan-ramadhan-fest-bina-ikhwani'],
+            [
+                'school_profile_id' => null,
+                'title' => 'Peringatan Maulid Nabi & Semarak Ramadhan Fest',
+                'description' => 'Kegiatan keagamaan sekolah meliputi peringatan Maulid Nabi Muhammad SAW dan Ramadhan Fest bersama seluruh warga SMP & SMK Bina Ikhwani.',
+                'category' => 'Keislaman & Karakter',
+                'activity_date' => now()->subDays(14)->toDateString(),
+                'cover_image' => 'foto/peringatan-maulid-nabi.jpg',
+                'is_published' => true,
+            ]
+        );
+
+        $actKejuruan = Activity::updateOrCreate(
             ['slug' => 'praktik-keahlian-bdp-dan-otkp-smk'],
             [
                 'school_profile_id' => $smk->id,
@@ -223,12 +238,25 @@ class InitialDataSeeder extends Seeder
                 'description' => 'Kegiatan praktik keterampilan komputer perkantoran, pengelolaan arsip digital, serta pemasaran ritel bagi siswa SMKS Bina Ikhwani Dramaga.',
                 'category' => 'Kejuruan SMK',
                 'activity_date' => now()->subDays(6)->toDateString(),
-                'cover_image' => 'seed/lab-komputer-smk.jpg',
+                'cover_image' => 'foto/lab-komputer-smk.jpg',
                 'is_published' => true,
             ]
         );
 
-        Activity::updateOrCreate(
+        $actPkl = Activity::updateOrCreate(
+            ['slug' => 'praktik-kerja-lapangan-pkl-smk-bina-ikhwani'],
+            [
+                'school_profile_id' => $smk->id,
+                'title' => 'Praktik Kerja Lapangan (PKL) Siswa SMK',
+                'description' => 'Pelepasan dan pendampingan peserta didik SMKS Bina Ikhwani Dramaga di mitra instansi pelayanan masyarakat seperti Puskesmas Dramaga dan Desa Neglasari.',
+                'category' => 'Kejuruan SMK',
+                'activity_date' => now()->subDays(12)->toDateString(),
+                'cover_image' => 'foto/pelepasan-pkl-dramaga.jpg',
+                'is_published' => true,
+            ]
+        );
+
+        $actPpdb = Activity::updateOrCreate(
             ['slug' => 'layanan-pendampingan-ppdb-bina-ikhwani'],
             [
                 'school_profile_id' => null,
@@ -236,20 +264,59 @@ class InitialDataSeeder extends Seeder
                 'description' => 'Sesi informasi bagi calon peserta didik dan orang tua untuk mengenal jenjang SMP serta kompetensi keahlian SMK Bina Ikhwani.',
                 'category' => 'Informasi PPDB',
                 'activity_date' => now()->subDays(3)->toDateString(),
-                'cover_image' => 'seed/layanan-ppdb-card.jpg',
+                'cover_image' => 'foto/layanan-ppdb-card.jpg',
                 'is_published' => true,
             ]
         );
 
-        Activity::updateOrCreate(
+        $actOlahraga = Activity::updateOrCreate(
             ['slug' => 'ekstrakurikuler-olahraga-dan-outbound-siswa'],
             [
                 'school_profile_id' => null,
-                'title' => 'Ekstrakurikuler Olahraga & Outbound Siswa',
-                'description' => 'Pengembangan kebersamaan, ketangguhan mental, kerja sama tim, dan kebugaran jasmani siswa melalui kegiatan outbound serta futsal.',
+                'title' => 'Ekstrakurikuler Olahraga, Futsal & Outbound',
+                'description' => 'Pengembangan kebersamaan, sportivitas, kerja sama tim, dan kebugaran jasmani siswa melalui kegiatan outbound, futsal, dan turnamen B-ONE Cup.',
                 'category' => 'Ekstrakurikuler',
                 'activity_date' => now()->subDays(2)->toDateString(),
-                'cover_image' => 'seed/kegiatan-outbound.jpg',
+                'cover_image' => 'foto/b-one-cup-tim.jpg',
+                'is_published' => true,
+            ]
+        );
+
+        $actPramuka = Activity::updateOrCreate(
+            ['slug' => 'kegiatan-kepramukaan-lt-dan-kanira'],
+            [
+                'school_profile_id' => null,
+                'title' => 'Kegiatan Kepramukaan (LT & Kanira)',
+                'description' => 'Pembinaan kemandirian, kedisiplinan, dan keikutsertaan regu Pramuka SMP & SMK Bina Ikhwani pada Lomba Tingkat (LT) dan Kanira.',
+                'category' => 'Ekstrakurikuler',
+                'activity_date' => now()->subDays(16)->toDateString(),
+                'cover_image' => 'foto/pramuka-lt-kanira.jpg',
+                'is_published' => true,
+            ]
+        );
+
+        $actAkademik = Activity::updateOrCreate(
+            ['slug' => 'asesmen-anbk-pembelajaran-dan-pembagian-rapor'],
+            [
+                'school_profile_id' => null,
+                'title' => 'ANBK, Pembelajaran Kolaboratif & Pembagian Rapor',
+                'description' => 'Pelaksanaan Asesmen Nasional Berbasis Komputer (ANBK), pendampingan belajar bersama mahasiswa, serta penyerahan rapor hasil belajar siswa.',
+                'category' => 'Akademik',
+                'activity_date' => now()->subDays(8)->toDateString(),
+                'cover_image' => 'foto/pelaksanaan-anbk.jpg',
+                'is_published' => true,
+            ]
+        );
+
+        $actKesiswaan = Activity::updateOrCreate(
+            ['slug' => 'mpls-kesehatan-dan-peringatan-nasional-sekolah'],
+            [
+                'school_profile_id' => null,
+                'title' => 'MPLS, Pemeriksaan Kesehatan & Peringatan Hari Besar',
+                'description' => 'Rangkaian kegiatan kesiswaan meliputi Masa Pengenalan Lingkungan Sekolah (MPLS), skrining kesehatan siswa, lomba kemerdekaan 17 Agustus, rapat wali murid, dan Hari Guru.',
+                'category' => 'Kesiswaan & Sekolah',
+                'activity_date' => now()->subDays(5)->toDateString(),
+                'cover_image' => 'foto/peringatan-hari-guru.jpg',
                 'is_published' => true,
             ]
         );
@@ -257,66 +324,178 @@ class InitialDataSeeder extends Seeder
         $galleriesData = [
             [
                 'title' => 'Suasana Lingkungan Sekolah Bina Ikhwani',
-                'activity_id' => $activity->id,
-                'image_path' => 'seed/sekolah-1.png',
+                'activity_id' => $actKesiswaan->id,
+                'image_path' => 'foto/sekolah-1.png',
                 'caption' => 'Area gedung dan lingkungan belajar Sekolah SMP dan SMK Bina Ikhwani Bogor di Dramaga.',
-                'daysAgo' => 10,
+                'daysAgo' => 24,
             ],
             [
                 'title' => 'Apel & Kebersamaan Siswa di Lapangan Sekolah',
-                'activity_id' => $activity->id,
-                'image_path' => 'seed/sekolah-lapangan.jpg',
+                'activity_id' => $actKesiswaan->id,
+                'image_path' => 'foto/sekolah-lapangan.jpg',
                 'caption' => 'Kebersamaan seluruh siswa dan dewan guru SMP serta SMK Bina Ikhwani di halaman utama sekolah.',
-                'daysAgo' => 9,
+                'daysAgo' => 23,
             ],
             [
                 'title' => 'Praktik Laboratorium Komputer SMK',
-                'activity_id' => $activity->id,
-                'image_path' => 'seed/lab-komputer-smk.jpg',
+                'activity_id' => $actKejuruan->id,
+                'image_path' => 'foto/lab-komputer-smk.jpg',
                 'caption' => 'Kegiatan praktik pembelajaran komputer dan keterampilan kejuruan siswa SMKS Bina Ikhwani Dramaga.',
-                'daysAgo' => 8,
+                'daysAgo' => 22,
             ],
             [
                 'title' => 'Ruang Praktik Komputer & Administrasi SMK',
-                'activity_id' => $activity->id,
-                'image_path' => 'seed/ruang-praktik-smk.jpg',
+                'activity_id' => $actKejuruan->id,
+                'image_path' => 'foto/ruang-praktik-smk.jpg',
                 'caption' => 'Suasana pembelajaran terapan di ruang laboratorium komputer kedua SMKS Bina Ikhwani Dramaga.',
-                'daysAgo' => 7,
+                'daysAgo' => 21,
+            ],
+            [
+                'title' => 'Pelepasan Peserta PKL SMK di Puskesmas Dramaga',
+                'activity_id' => $actPkl->id,
+                'image_path' => 'foto/pelepasan-pkl-dramaga.jpg',
+                'caption' => 'Siswa SMKS Bina Ikhwani Dramaga bersama pembimbing pada pelepasan Praktik Kerja Lapangan (PKL) di Puskesmas Dramaga.',
+                'daysAgo' => 20,
+            ],
+            [
+                'title' => 'Pendampingan PKL SMK di Desa Neglasari',
+                'activity_id' => $actPkl->id,
+                'image_path' => 'foto/penerjunan-pkl-neglasari.jpg',
+                'caption' => 'Serah terima peserta Praktik Kerja Lapangan (PKL) SMKS Bina Ikhwani di Kantor Pelayanan Terpadu Desa Neglasari, Bogor.',
+                'daysAgo' => 19,
             ],
             [
                 'title' => 'Islamic Book Fair & Pojok Literasi Sekolah',
-                'activity_id' => $activity->id,
-                'image_path' => 'seed/bazar-literasi.jpg',
+                'activity_id' => $actKeislaman->id,
+                'image_path' => 'foto/bazar-literasi.jpg',
                 'caption' => 'Kegiatan bazar buku Islami dan penguatan budaya membaca di lingkungan Sekolah Bina Ikhwani.',
-                'daysAgo' => 6,
+                'daysAgo' => 18,
             ],
             [
-                'title' => 'Yudisium & Tasyakur Kelulusan Dewan Guru',
-                'activity_id' => $activity->id,
-                'image_path' => 'seed/yudisium-kelulusan.jpg',
-                'caption' => 'Kebersamaan jajaran pimpinan dan dewan guru pada acara Yudisium & Tasyakur Kelulusan Bina Ikhwani.',
-                'daysAgo' => 5,
+                'title' => 'Peringatan Maulid Nabi Muhammad SAW',
+                'activity_id' => $actMaulid->id,
+                'image_path' => 'foto/peringatan-maulid-nabi.jpg',
+                'caption' => 'Kegiatan peringatan Maulid Nabi Muhammad SAW yang diikuti seluruh peserta didik SMP & SMK di halaman sekolah.',
+                'daysAgo' => 17,
+            ],
+            [
+                'title' => 'Semarak Ramadhan Fest Sekolah Bina Ikhwani',
+                'activity_id' => $actMaulid->id,
+                'image_path' => 'foto/ramadhan-fest-sekolah.jpg',
+                'caption' => 'Guru pendamping dan peserta didik pada kegiatan Ramadhan Fest di lingkungan Sekolah Bina Ikhwani.',
+                'daysAgo' => 16,
+            ],
+            [
+                'title' => 'Pelaksanaan Asesmen Nasional Berbasis Komputer (ANBK)',
+                'activity_id' => $actAkademik->id,
+                'image_path' => 'foto/pelaksanaan-anbk.jpg',
+                'caption' => 'Peserta didik mengikuti pelaksanaan Asesmen Nasional Berbasis Komputer (ANBK) di laboratorium komputer sekolah.',
+                'daysAgo' => 15,
+            ],
+            [
+                'title' => 'Pembagian Rapor & Apresiasi Prestasi Siswa',
+                'activity_id' => $actAkademik->id,
+                'image_path' => 'foto/pembagian-rapor-siswa.jpg',
+                'caption' => 'Penyerahan rapor hasil belajar beserta piala penghargaan prestasi kepada wali peserta didik di ruang kelas.',
+                'daysAgo' => 14,
+            ],
+            [
+                'title' => 'Pembelajaran Interaktif Bersama Mahasiswa Pendamping',
+                'activity_id' => $actAkademik->id,
+                'image_path' => 'foto/pembelajaran-kolaboratif.jpg',
+                'caption' => 'Sesi pembelajaran dan edukasi interaktif bersama mahasiswa pendamping di ruang kelas Bina Ikhwani.',
+                'daysAgo' => 13,
+            ],
+            [
+                'title' => 'Kebersamaan Siswa dan Mahasiswa Pendamping',
+                'activity_id' => $actAkademik->id,
+                'image_path' => 'foto/foto-bersama-lapangan.jpg',
+                'caption' => 'Foto bersama peserta didik dengan mahasiswa pendamping program pengajaran di lapangan utama sekolah.',
+                'daysAgo' => 12,
             ],
             [
                 'title' => 'Ekstrakurikuler Futsal & Mini Soccer Siswa',
-                'activity_id' => $activity->id,
-                'image_path' => 'seed/ekskul-futsal.jpg',
+                'activity_id' => $actOlahraga->id,
+                'image_path' => 'foto/ekskul-futsal.jpg',
                 'caption' => 'Kegiatan latihan dan pertandingan olahraga mini soccer siswa SMP & SMK Bina Ikhwani.',
-                'daysAgo' => 4,
+                'daysAgo' => 11,
+            ],
+            [
+                'title' => 'Tim Peserta Turnamen Bina Ikhwani Cup',
+                'activity_id' => $actOlahraga->id,
+                'image_path' => 'foto/b-one-cup-tim.jpg',
+                'caption' => 'Foto bersama tim peserta turnamen olahraga Bina Ikhwani Cup untuk mempererat sportivitas antarsiswa.',
+                'daysAgo' => 10,
             ],
             [
                 'title' => 'Kegiatan Outbound & Pembinaan Karakter Siswa',
-                'activity_id' => $activity->id,
-                'image_path' => 'seed/kegiatan-outbound.jpg',
+                'activity_id' => $actOlahraga->id,
+                'image_path' => 'foto/kegiatan-outbound.jpg',
                 'caption' => 'Aktivitas outbound lapangan untuk melatih kekompakan, keberanian, dan kedisiplinan peserta didik.',
+                'daysAgo' => 9,
+            ],
+            [
+                'title' => 'Pasukan Pramuka dalam Kegiatan LT & Kanira',
+                'activity_id' => $actPramuka->id,
+                'image_path' => 'foto/pramuka-lt-kanira.jpg',
+                'caption' => 'Barisan regu Pramuka SMP & SMK Bina Ikhwani saat mengikuti kegiatan Lomba Tingkat (LT) dan Kanira.',
+                'daysAgo' => 8,
+            ],
+            [
+                'title' => 'Apresiasi Prestasi Kepramukaan LT & Kanira',
+                'activity_id' => $actPramuka->id,
+                'image_path' => 'foto/prestasi-pramuka-kanira.jpg',
+                'caption' => 'Penyerahan piala penghargaan kegiatan kepramukaan pada ajang Lomba Tingkat dan Kanira.',
+                'daysAgo' => 7,
+            ],
+            [
+                'title' => 'Masa Pengenalan Lingkungan Sekolah (MPLS)',
+                'activity_id' => $actKesiswaan->id,
+                'image_path' => 'foto/kegiatan-mpls-siswa.jpg',
+                'caption' => 'Peserta didik baru mengikuti kegiatan Masa Pengenalan Lingkungan Sekolah (MPLS) di aula pertemuan.',
+                'daysAgo' => 6,
+            ],
+            [
+                'title' => 'Perlombaan HUT Kemerdekaan RI 17 Agustus',
+                'activity_id' => $actKesiswaan->id,
+                'image_path' => 'foto/lomba-17-agustus.jpg',
+                'caption' => 'Semarak perlombaan siswa dalam rangka memperingati Hari Kemerdekaan RI di lapangan sekolah.',
+                'daysAgo' => 5,
+            ],
+            [
+                'title' => 'Pemeriksaan Kesehatan Berkala Peserta Didik',
+                'activity_id' => $actKesiswaan->id,
+                'image_path' => 'foto/pemeriksaan-kesehatan-siswa.jpg',
+                'caption' => 'Kegiatan pemeriksaan kesehatan peserta didik di lingkungan sekolah bersama tenaga medis.',
+                'daysAgo' => 4,
+            ],
+            [
+                'title' => 'Rapat & Silaturahmi Orang Tua / Wali Murid',
+                'activity_id' => $actKesiswaan->id,
+                'image_path' => 'foto/rapat-orang-tua-wali.jpg',
+                'caption' => 'Pertemuan dan koordinasi antara pihak sekolah bersama orang tua/wali peserta didik.',
                 'daysAgo' => 3,
             ],
             [
-                'title' => 'Kebersamaan Pimpinan & Warga Sekolah',
-                'activity_id' => $activity->id,
-                'image_path' => 'seed/sambutan.png',
-                'caption' => 'Dokumentasi kegiatan pembinaan dan kebersamaan pimpinan bersama warga sekolah Bina Ikhwani.',
+                'title' => 'Peringatan Hari Guru Nasional Bina Ikhwani',
+                'activity_id' => $actKesiswaan->id,
+                'image_path' => 'foto/peringatan-hari-guru.jpg',
+                'caption' => 'Momen apresiasi kepada dewan guru SMP dan SMK Bina Ikhwani Bogor pada peringatan Hari Guru.',
                 'daysAgo' => 2,
+            ],
+            [
+                'title' => 'Yudisium & Tasyakur Kelulusan Dewan Guru',
+                'activity_id' => $actKesiswaan->id,
+                'image_path' => 'foto/yudisium-kelulusan.jpg',
+                'caption' => 'Kebersamaan jajaran pimpinan dan dewan guru pada acara Yudisium & Tasyakur Kelulusan Bina Ikhwani.',
+                'daysAgo' => 1,
+            ],
+            [
+                'title' => 'Kebersamaan Pimpinan & Warga Sekolah',
+                'activity_id' => $actPpdb->id,
+                'image_path' => 'foto/sambutan.png',
+                'caption' => 'Dokumentasi kegiatan pembinaan dan kebersamaan pimpinan bersama warga sekolah Bina Ikhwani.',
+                'daysAgo' => 0,
             ],
         ];
 
@@ -389,7 +568,7 @@ class InitialDataSeeder extends Seeder
                 'category' => 'Informasi Sekolah',
                 'excerpt' => 'Portal resmi terpadu untuk mengakses profil SMP dan SMK Bina Ikhwani Bogor, berita sekolah, agenda kegiatan, serta layanan PPDB daring.',
                 'content' => "Yayasan Pendidikan Bina Ikhwani menghadirkan portal informasi terpadu bagi calon peserta didik, orang tua, dan seluruh warga sekolah SMP serta SMK Bina Ikhwani Bogor.\n\nMelalui platform ini, masyarakat dapat mengakses informasi profil lembaga, program kompetensi keahlian, berita kegiatan, agenda sekolah, serta layanan pendaftaran Penerimaan Peserta Didik Baru (PPDB) secara daring dengan pemantauan status yang transparan.",
-                'thumbnail' => 'seed/sekolah-lapangan.jpg',
+                'thumbnail' => 'foto/sekolah-lapangan.jpg',
                 'daysAgo' => 1,
             ],
             [
@@ -399,7 +578,7 @@ class InitialDataSeeder extends Seeder
                 'category' => 'PPDB',
                 'excerpt' => 'Calon peserta didik dapat melakukan registrasi akun, mengisi biodata, mengunggah 4 berkas wajib, dan mengonfirmasi pendaftaran via WhatsApp panitia.',
                 'content' => "Layanan Penerimaan Peserta Didik Baru (PPDB) SMP Bina Ikhwani Bogor dan SMKS Bina Ikhwani Dramaga kini terintegrasi dalam satu portal daring.\n\nCalon siswa cukup membuat akun, memilih jenjang pendidikan (SMP atau SMK beserta kompetensi keahlian), menyimpan draf biodata, lalu mengunggah Kartu Keluarga, Akta Kelahiran, Rapor terakhir, dan Pas Foto sebelum mengirim pendaftaran final.",
-                'thumbnail' => 'seed/layanan-ppdb-card.jpg',
+                'thumbnail' => 'foto/layanan-ppdb-card.jpg',
                 'daysAgo' => 2,
             ],
             [
@@ -409,7 +588,7 @@ class InitialDataSeeder extends Seeder
                 'category' => 'Program SMK',
                 'excerpt' => 'Pembelajaran kejuruan di SMKS Bina Ikhwani Dramaga berfokus pada penguasaan keterampilan perkantoran digital, ritel, dan kesiapan kerja.',
                 'content' => "SMKS Bina Ikhwani Dramaga membekali peserta didik pada kompetensi keahlian Bisnis dan Pemasaran (BDP) serta Administrasi Perkantoran (OTKP) dengan latihan praktik terapan.\n\nKombinasi pembinaan karakter Islami dan keterampilan administrasi maupun pemasaran modern diharapkan menyiapkan lulusan agar siap bekerja maupun berwirausaha secara mandiri.",
-                'thumbnail' => 'seed/lab-komputer-smk.jpg',
+                'thumbnail' => 'foto/lab-komputer-smk.jpg',
                 'daysAgo' => 4,
             ],
             [
@@ -419,7 +598,7 @@ class InitialDataSeeder extends Seeder
                 'category' => 'Kesiswaan',
                 'excerpt' => 'Pembinaan adab, kedisiplinan, dan kebiasaan membaca terus diperkuat sebagai pondasi lingkungan belajar yang aman dan bersahabat.',
                 'content' => "SMP dan SMK Bina Ikhwani Bogor menempatkan pembinaan akhlak dan adab keislaman sebagai bagian penting dalam aktivitas belajar harian peserta didik.\n\nBersama penguatan budaya literasi dan kegiatan bazar buku di sekolah, peserta didik didorong membangun kebiasaan membaca, sikap saling menghormati, dan tanggung jawab sejak dini.",
-                'thumbnail' => 'seed/bazar-literasi.jpg',
+                'thumbnail' => 'foto/bazar-literasi.jpg',
                 'daysAgo' => 6,
             ],
             [
@@ -429,7 +608,7 @@ class InitialDataSeeder extends Seeder
                 'category' => 'Informasi Sekolah',
                 'excerpt' => 'Orang tua dan calon siswa dapat memeriksa alamat resmi, nomor WhatsApp unit SMP maupun SMK, serta petunjuk arah Google Maps langsung dari portal.',
                 'content' => "Untuk memudahkan komunikasi antara masyarakat dengan pihak sekolah, BI ONE menyediakan halaman Kontak Resmi yang memuat informasi alamat di Jl. Cibeureum Petir, Sinarsari, Kec. Dramaga, Kabupaten Bogor serta kontak telepon dan email masing-masing unit SMP dan SMK.\n\nHalaman tersebut juga terhubung langsung dengan peta lokasi dan petunjuk arah Google Maps.",
-                'thumbnail' => 'seed/yudisium-kelulusan.jpg',
+                'thumbnail' => 'foto/yudisium-kelulusan.jpg',
                 'daysAgo' => 8,
             ],
             [
@@ -439,7 +618,7 @@ class InitialDataSeeder extends Seeder
                 'category' => 'PPDB',
                 'excerpt' => 'Setiap dokumen calon siswa disimpan pada penyimpanan privat yang hanya dapat diakses pemilik akun dan panitia PPDB resmi sekolah.',
                 'content' => "Portal BI ONE menjaga kerahasiaan data dan dokumen persyaratan pendaftaran seperti Kartu Keluarga, Akta Kelahiran, dan Rapor melalui penyimpanan privat berbasis otorisasi peran.\n\nCalon siswa juga dapat memantau riwayat perubahan status seleksi secara langsung serta melihat catatan perbaikan berkas apabila diperlukan revisi.",
-                'thumbnail' => 'seed/ekskul-futsal.jpg',
+                'thumbnail' => 'foto/ekskul-futsal.jpg',
                 'daysAgo' => 11,
             ],
         ];

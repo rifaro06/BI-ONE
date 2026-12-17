@@ -130,7 +130,7 @@ class PublicContentController extends Controller
             $query->where('category', $request->string('category'));
         }
 
-        return $this->paginated($query->latest('activity_date')->paginate(9));
+        return $this->paginated($query->latest('activity_date')->paginate(24));
     }
 
     public function galleries(Request $request): JsonResponse
@@ -141,7 +141,12 @@ class PublicContentController extends Controller
             $query->where('activity_id', $request->integer('activity_id'));
         }
 
-        return $this->paginated($query->latest('id')->paginate(12));
+        if ($request->filled('category')) {
+            $category = $request->string('category');
+            $query->whereHas('activity', fn ($q) => $q->where('category', $category));
+        }
+
+        return $this->paginated($query->latest('id')->paginate(36));
     }
 
     public function events(Request $request): JsonResponse

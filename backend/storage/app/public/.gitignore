@@ -1,5 +1,5 @@
 *
 !.gitignore
-!seed/
-!seed/*.png
-!seed/*.jpg
+!foto/
+!foto/*.png
+!foto/*.jpg
