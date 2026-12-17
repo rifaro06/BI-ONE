@@ -216,6 +216,13 @@ export const adminService = {
     });
     return data;
   },
+  async updateFacility(id, formData) {
+    formData.append('_method', 'PUT');
+    const { data } = await apiClient.post(`/admin/facilities/${id}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return data;
+  },
   async deleteFacility(id) {
     const { data } = await apiClient.delete(`/admin/facilities/${id}`);
     return data;
@@ -247,6 +254,10 @@ export const adminService = {
   },
   async createAnnouncement(payload) {
     const { data } = await apiClient.post('/admin/announcements', payload);
+    return data;
+  },
+  async updateAnnouncement(id, payload) {
+    const { data } = await apiClient.put(`/admin/announcements/${id}`, payload);
     return data;
   },
   async deleteAnnouncement(id) {
@@ -301,6 +312,10 @@ export const adminService = {
   },
   async createEvent(payload) {
     const { data } = await apiClient.post('/admin/events', payload);
+    return data;
+  },
+  async updateEvent(id, payload) {
+    const { data } = await apiClient.put(`/admin/events/${id}`, payload);
     return data;
   },
   async deleteEvent(id) {

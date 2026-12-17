@@ -23,7 +23,7 @@ class AdminSchoolController extends Controller
 
         $validated = $request->validate([
             'school_name' => ['required', 'string', 'max:150'],
-            'npsn' => ['nullable', 'string', 'max:20'],
+            'npsn' => ['nullable', 'regex:/^\d{6,12}$/'],
             'accreditation' => ['nullable', 'string', 'max:50'],
             'principal_name' => ['nullable', 'string', 'max:150'],
             'welcome_message' => ['nullable', 'string'],
@@ -31,10 +31,15 @@ class AdminSchoolController extends Controller
             'vision' => ['nullable', 'string'],
             'mission' => ['nullable', 'string'],
             'address' => ['nullable', 'string'],
-            'postal_code' => ['nullable', 'string', 'max:10'],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'postal_code' => ['nullable', 'regex:/^\d{5,10}$/'],
+            'phone' => ['nullable', 'string', 'min:8', 'max:30', 'regex:/^[0-9+\-\s()]+$/'],
             'email' => ['nullable', 'email', 'max:150'],
             'verification_status' => ['required', 'in:verified,needs_confirmation'],
+        ], [
+            'npsn.regex' => 'NPSN harus terdiri dari 6–12 digit angka.',
+            'postal_code.regex' => 'Kode pos harus berupa angka.',
+            'phone.min' => 'Nomor telepon / WhatsApp minimal 8 karakter.',
+            'phone.regex' => 'Nomor telepon / WhatsApp hanya boleh berisi angka.',
         ]);
 
         $profile->update($validated);

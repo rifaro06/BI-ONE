@@ -11,10 +11,13 @@ import {
   LoadingState,
   StatusBadge,
 } from '../../components/common/UI';
+import { PasswordInput } from '../../components/common/PasswordInput';
 import {
   getFieldError,
   inputBorderClass,
   isValidEmail,
+  sanitizePhoneInput,
+  validatePhoneNumber,
   validateRules,
   withoutFieldError,
 } from '../../utils/formValidation';
@@ -71,14 +74,12 @@ export function AdminSettingsPage() {
 
     const localErrors = {};
     targets.forEach((item, index) => {
-      const cleaned = (item.phone || '').trim();
-      const digits = cleaned.replace(/\D+/g, '');
-      if (!cleaned) {
-        localErrors[`targets.${index}.phone`] = `Nomor WhatsApp ${item.school_level} wajib diisi.`;
-      } else if (digits.length < 8) {
-        localErrors[`targets.${index}.phone`] = `Nomor WhatsApp ${item.school_level} minimal 8 digit angka.`;
-      } else if (!/^[0-9+\-\s()]+$/.test(cleaned)) {
-        localErrors[`targets.${index}.phone`] = 'Gunakan format angka, +, -, atau spasi yang valid.';
+      const msg = validatePhoneNumber(item.phone, {
+        required: true,
+        label: `Nomor WhatsApp ${item.school_level}`,
+      });
+      if (msg) {
+        localErrors[`targets.${index}.phone`] = msg;
       }
     });
 
@@ -125,11 +126,11 @@ export function AdminSettingsPage() {
         if (!isValidEmail(adminForm.email)) return 'Format email tidak valid.';
         return '';
       },
-      phone: () => {
-        const trimmed = adminForm.phone.trim();
-        if (trimmed && trimmed.length < 8) return 'Nomor WhatsApp minimal 8 karakter.';
-        return '';
-      },
+      phone: () =>
+        validatePhoneNumber(adminForm.phone, {
+          required: false,
+          label: 'Nomor WhatsApp',
+        }),
       password: () => {
         if (!adminForm.password) return 'Kata sandi wajib diisi.';
         if (adminForm.password.length < 8) return 'Kata sandi minimal 8 karakter.';
@@ -260,11 +261,13 @@ export function AdminSettingsPage() {
                   <input
                     id={`wa-target-${item.id}`}
                     type="tel"
+                    inputMode="tel"
+                    maxLength={20}
                     placeholder="Contoh: 0857-8085-0310 atau 6285780850310"
                     aria-invalid={Boolean(errMsg)}
                     value={item.phone}
                     onChange={(e) => {
-                      const next = e.target.value;
+                      const next = sanitizePhoneInput(e.target.value, { allowFormatting: true, maxLength: 20 });
                       setTargets((prev) => prev.map((t, i) => (i === idx ? { ...t, phone: next } : t)));
                       setWaErrors((prev) => withoutFieldError(prev, fieldKey));
                     }}
@@ -339,11 +342,14 @@ export function AdminSettingsPage() {
                 <input
                   id="new-admin-phone"
                   type="tel"
-                  placeholder="08xx-xxxx-xxxx"
+                  inputMode="tel"
+                  maxLength={16}
+                  placeholder="0812xxxxxxxx"
                   aria-invalid={Boolean(getFieldError(adminErrors, 'phone'))}
                   value={adminForm.phone}
                   onChange={(e) => {
-                    setAdminForm((f) => ({ ...f, phone: e.target.value }));
+                    const clean = sanitizePhoneInput(e.target.value, { maxLength: 16 });
+                    setAdminForm((f) => ({ ...f, phone: clean }));
                     setAdminErrors((prev) => withoutFieldError(prev, 'phone'));
                   }}
                   className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(adminErrors, 'phone')))}`}
@@ -355,34 +361,32 @@ export function AdminSettingsPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="new-admin-password" className="block text-xs font-semibold text-slate-800">Kata Sandi</label>
-                <input
+                <PasswordInput
                   id="new-admin-password"
-                  type="password"
+                  autoComplete="new-password"
                   placeholder="Minimal 8 karakter"
-                  aria-invalid={Boolean(getFieldError(adminErrors, 'password'))}
+                  hasError={Boolean(getFieldError(adminErrors, 'password'))}
                   value={adminForm.password}
                   onChange={(e) => {
                     setAdminForm((f) => ({ ...f, password: e.target.value }));
                     setAdminErrors((prev) => withoutFieldError(prev, 'password'));
                   }}
-                  className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(adminErrors, 'password')))}`}
                 />
                 <FieldError message={getFieldError(adminErrors, 'password')} />
               </div>
 
               <div>
                 <label htmlFor="new-admin-password-confirm" className="block text-xs font-semibold text-slate-800">Ulangi Kata Sandi</label>
-                <input
+                <PasswordInput
                   id="new-admin-password-confirm"
-                  type="password"
+                  autoComplete="new-password"
                   placeholder="Ketik ulang kata sandi"
-                  aria-invalid={Boolean(getFieldError(adminErrors, 'password_confirmation'))}
+                  hasError={Boolean(getFieldError(adminErrors, 'password_confirmation'))}
                   value={adminForm.password_confirmation}
                   onChange={(e) => {
                     setAdminForm((f) => ({ ...f, password_confirmation: e.target.value }));
                     setAdminErrors((prev) => withoutFieldError(prev, 'password_confirmation'));
                   }}
-                  className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(adminErrors, 'password_confirmation')))}`}
                 />
                 <FieldError message={getFieldError(adminErrors, 'password_confirmation')} />
               </div>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Building2, Calendar, ClipboardList, FileText, Image, Newspaper, User } from 'lucide-react';
+import { ArrowRight, ClipboardList, User, Users } from 'lucide-react';
 import { teacherService } from '../../services/api';
 import { useAsyncFetch } from '../../hooks/useAsyncFetch';
 import { ErrorState, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
@@ -15,8 +15,7 @@ export function TeacherOverviewPage() {
 
   const stats = data?.stats || {};
   const teacher = data?.teacher;
-  const recentNews = data?.recent_news || [];
-  const upcomingEvents = data?.upcoming_events || [];
+  const recentRegistrations = data?.recent_registrations || [];
 
   return (
     <div className="space-y-6">
@@ -24,7 +23,7 @@ export function TeacherOverviewPage() {
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900">Dashboard Dewan Guru BI ONE</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Kelola berita, agenda, galeri, profil sekolah SMP/SMK, jurusan keahlian, dan profil pribadi Anda.
+            Pantau data pendaftar PPDB dan kelola informasi profil guru Anda.
           </p>
         </div>
         {teacher ? <StatusBadge status={teacher.status || 'active'} /> : null}
@@ -32,121 +31,81 @@ export function TeacherOverviewPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-semibold text-slate-500">Berita &amp; Pengumuman</p>
-          <p className="mt-2 text-3xl font-extrabold text-slate-900">{stats.news_count ?? 0}</p>
-          <p className="mt-1 text-xs text-slate-600">Pengumuman: {stats.announcements_count ?? 0}</p>
+          <p className="text-xs font-semibold text-slate-500">Total Pendaftar PPDB</p>
+          <p className="mt-2 text-3xl font-extrabold text-slate-900">{stats.total_registrations ?? 0}</p>
+          <p className="mt-1 text-xs text-slate-600">
+            SMP: {stats.smp_registrations ?? 0} &bull; SMK: {stats.smk_registrations ?? 0}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
+          <p className="text-xs font-semibold text-amber-900">Menunggu Verifikasi</p>
+          <p className="mt-2 text-3xl font-extrabold text-amber-900">{stats.pending_verification ?? 0}</p>
+          <p className="mt-1 text-xs text-amber-800">Perlu pemeriksaan berkas</p>
         </div>
         <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-5">
-          <p className="text-xs font-semibold text-sky-900">Agenda &amp; Kegiatan</p>
-          <p className="mt-2 text-3xl font-extrabold text-sky-900">{stats.events_count ?? 0}</p>
-          <p className="mt-1 text-xs text-sky-800">Kegiatan sekolah: {stats.activities_count ?? 0}</p>
+          <p className="text-xs font-semibold text-sky-900">Dalam Proses / Revisi</p>
+          <p className="mt-2 text-3xl font-extrabold text-sky-900">
+            {(stats.in_progress ?? 0) + (stats.revision_needed ?? 0)}
+          </p>
+          <p className="mt-1 text-xs text-sky-800">
+            Diproses: {stats.in_progress ?? 0} &bull; Revisi: {stats.revision_needed ?? 0}
+          </p>
         </div>
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
-          <p className="text-xs font-semibold text-emerald-900">Dokumentasi Galeri</p>
-          <p className="mt-2 text-3xl font-extrabold text-emerald-900">{stats.galleries_count ?? 0}</p>
-          <p className="mt-1 text-xs text-emerald-800">Foto kegiatan terpublikasi</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-semibold text-slate-500">Profil, Jurusan &amp; Fasilitas</p>
-          <p className="mt-2 text-3xl font-extrabold text-slate-900">{stats.majors_count ?? 0} Jurusan</p>
-          <p className="mt-1 text-xs text-slate-600">
-            {stats.profiles_count ?? 0} Jenjang &bull; {stats.facilities_count ?? 0} Fasilitas
-          </p>
+          <p className="text-xs font-semibold text-emerald-900">Diterima</p>
+          <p className="mt-2 text-3xl font-extrabold text-emerald-900">{stats.accepted ?? 0}</p>
+          <p className="mt-1 text-xs text-emerald-800">Calon peserta didik lolos seleksi</p>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-                <FileText className="h-5 w-5 text-sky-700" aria-hidden="true" />
-                Berita Terbaru
-              </h2>
-              <Link to="/guru/konten" className="text-xs font-semibold text-sky-700 hover:underline">
-                Kelola Berita
-              </Link>
-            </div>
-            {recentNews.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-600">Belum ada berita sekolah.</p>
-            ) : (
-              <div className="mt-3 divide-y divide-slate-100">
-                {recentNews.map((item) => (
-                  <div key={item.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900">{item.title}</p>
-                      <p className="text-xs text-slate-500">
-                        {item.category} &bull; {formatDateId(item.published_at || item.created_at)}
-                      </p>
-                    </div>
-                    <StatusBadge status={item.status} />
-                  </div>
-                ))}
-              </div>
-            )}
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+              <Users className="h-5 w-5 text-sky-700" aria-hidden="true" />
+              Pendaftar PPDB Terbaru
+            </h2>
+            <Link to="/guru/ppdb" className="text-xs font-semibold text-sky-700 hover:underline">
+              Kelola Semua PPDB
+            </Link>
           </div>
-
-          <div className="border-t border-slate-200 pt-5">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-                <Calendar className="h-5 w-5 text-emerald-700" aria-hidden="true" />
-                Agenda Terdekat
-              </h2>
-              <Link to="/guru/konten" className="text-xs font-semibold text-sky-700 hover:underline">
-                Kelola Agenda
-              </Link>
-            </div>
-            {upcomingEvents.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-600">Belum ada agenda terjadwal.</p>
-            ) : (
-              <div className="mt-3 divide-y divide-slate-100">
-                {upcomingEvents.map((ev) => (
-                  <div key={ev.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900">{ev.title}</p>
-                      <p className="text-xs text-slate-500">
-                        {formatDateId(ev.start_date)} &bull; {ev.location || 'Sekolah Bina Ikhwani'}
-                      </p>
-                    </div>
-                    <StatusBadge status={ev.status} />
+          {recentRegistrations.length === 0 ? (
+            <p className="mt-4 text-sm text-slate-600">Belum ada pendaftar PPDB yang masuk.</p>
+          ) : (
+            <div className="mt-3 divide-y divide-slate-100">
+              {recentRegistrations.map((reg) => (
+                <Link
+                  key={reg.id}
+                  to={`/guru/ppdb/${reg.id}`}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3 transition-colors hover:bg-slate-50/70"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-900">{reg.full_name}</p>
+                    <p className="text-xs text-slate-500">
+                      {reg.registration_number} &bull; {reg.school_profile?.school_level || '-'}
+                      {reg.major ? ` (${reg.major.code})` : ''} &bull;{' '}
+                      {formatDateId(reg.submitted_at || reg.created_at)}
+                    </p>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+                  <StatusBadge status={reg.status} />
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
-          <h2 className="text-lg font-bold text-slate-900">Aksi Cepat Dewan Guru</h2>
-          <p className="mt-1 text-xs text-slate-600">
-            Pilih menu di bawah ini untuk memperbarui konten publik atau informasi sekolah.
-          </p>
-          <div className="mt-4 space-y-2.5">
+        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">Aksi Cepat Dewan Guru</h2>
+            <p className="mt-1 text-xs text-slate-600">
+              Akses cepat pengelolaan data PPDB dan pembaruan profil pendidik Anda.
+            </p>
+          </div>
+          <div className="space-y-2.5">
             <Link to="/guru/ppdb" className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50/50 p-3.5 text-sm font-semibold text-slate-900 transition-colors hover:border-sky-400 hover:bg-sky-50">
               <span className="flex items-center gap-2.5">
                 <ClipboardList className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
                 Pusat Data, Filter &amp; Ekspor PPDB
-              </span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
-            </Link>
-            <Link to="/guru/konten?tab=news" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-300 hover:bg-slate-50">
-              <span className="flex items-center gap-2.5">
-                <Newspaper className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
-                Kelola Berita, Pengumuman &amp; Agenda
-              </span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
-            </Link>
-            <Link to="/guru/konten?tab=activities" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-300 hover:bg-slate-50">
-              <span className="flex items-center gap-2.5">
-                <Image className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-                Kelola Kegiatan &amp; Galeri Sekolah
-              </span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
-            </Link>
-            <Link to="/guru/sekolah" className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-300 hover:bg-slate-50">
-              <span className="flex items-center gap-2.5">
-                <Building2 className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
-                Edit Profil SMP/SMK, Jurusan &amp; Fasilitas
               </span>
               <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
             </Link>
@@ -158,6 +117,18 @@ export function TeacherOverviewPage() {
               <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
             </Link>
           </div>
+
+          {teacher ? (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
+              <p className="font-bold text-slate-900">{teacher.name}</p>
+              <p className="mt-0.5 text-slate-600">
+                {teacher.position || 'Dewan Guru'} &bull; Unit {teacher.unit_scope || 'UMUM'}
+              </p>
+              {teacher.subject ? (
+                <p className="mt-1 text-slate-600">Bidang Ajar: {teacher.subject}</p>
+              ) : null}
+            </div>
+          ) : null}
         </section>
       </div>
     </div>

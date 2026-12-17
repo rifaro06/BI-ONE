@@ -1,12 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import { adminService } from '../../services/api';
 import { extractErrorMessage, extractFieldErrors, storageUrl } from '../../services/apiClient';
+import { useObjectUrl } from '../../hooks/useObjectUrl';
+import { scrollToElement } from '../../utils/scroll';
 import { ConfirmModal, ErrorState, FeedbackBanner, FieldError, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
 import { getFieldError, inputBorderClass, validateRules, withoutFieldError } from '../../utils/formValidation';
 
 const VALID_TABS = ['news', 'announcements', 'events', 'activities', 'galleries'];
+
+const toDatetimeLocal = (value) => {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) {
+    return String(value).replace(' ', 'T').slice(0, 16);
+  }
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
 
 export function AdminContentPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -24,14 +36,28 @@ export function AdminContentPage() {
   const [feedback, setFeedback] = useState('');
   const [confirmTarget, setConfirmTarget] = useState(null);
 
-  const [newsForm, setNewsForm] = useState({ id: null, title: '', category: 'Kegiatan', content: '', status: 'published' });
+  const [newsForm, setNewsForm] = useState({ id: null, title: '', category: 'Kegiatan', content: '', status: 'published', thumbnail_path: '' });
   const [newsFile, setNewsFile] = useState(null);
-  const [annForm, setAnnForm] = useState(() => ({ title: '', content: '', target_audience: 'public', announcement_date: new Date().toISOString().slice(0, 10), status: 'published' }));
-  const [eventForm, setEventForm] = useState({ title: '', location: '', start_date: '', status: 'upcoming', description: '' });
-  const [actForm, setActForm] = useState(() => ({ id: null, title: '', category: 'Keislaman & Karakter', activity_date: new Date().toISOString().slice(0, 10), description: '' }));
+  const [annForm, setAnnForm] = useState(() => ({ id: null, title: '', content: '', target_audience: 'public', announcement_date: new Date().toISOString().slice(0, 10), status: 'published' }));
+  const [eventForm, setEventForm] = useState({ id: null, title: '', location: '', start_date: '', status: 'upcoming', description: '' });
+  const [actForm, setActForm] = useState(() => ({ id: null, title: '', category: 'Keislaman & Karakter', activity_date: new Date().toISOString().slice(0, 10), description: '', cover_image: '' }));
   const [actFile, setActFile] = useState(null);
-  const [galForm, setGalForm] = useState({ id: null, title: '', caption: '', activity_id: '', taken_at: new Date().toISOString().slice(0, 10) });
+  const [galForm, setGalForm] = useState({ id: null, title: '', caption: '', activity_id: '', taken_at: new Date().toISOString().slice(0, 10), image_path: '' });
   const [galFile, setGalFile] = useState(null);
+
+  const newsFormRef = useRef(null);
+  const annFormRef = useRef(null);
+  const eventFormRef = useRef(null);
+  const actFormRef = useRef(null);
+  const galFormRef = useRef(null);
+
+  const newsObjectUrl = useObjectUrl(newsFile);
+  const actObjectUrl = useObjectUrl(actFile);
+  const galObjectUrl = useObjectUrl(galFile);
+
+  const newsPreviewUrl = newsObjectUrl || (newsForm.thumbnail_path ? storageUrl(newsForm.thumbnail_path) : '');
+  const actPreviewUrl = actObjectUrl || (actForm.cover_image ? storageUrl(actForm.cover_image) : '');
+  const galPreviewUrl = galObjectUrl || (galForm.image_path ? storageUrl(galForm.image_path) : '');
 
   const load = async () => {
     setLoading(true);
@@ -87,7 +113,7 @@ export function AdminContentPage() {
       const res = newsForm.id
         ? await adminService.updateNews(newsForm.id, fd)
         : await adminService.createNews(fd);
-      setNewsForm({ id: null, title: '', category: 'Kegiatan', content: '', status: 'published' });
+      setNewsForm({ id: null, title: '', category: 'Kegiatan', content: '', status: 'published', thumbnail_path: '' });
       setNewsFile(null);
       setFeedback(res.message);
       await load();
@@ -117,8 +143,17 @@ export function AdminContentPage() {
     setFieldErrors({});
     setSubmitting(true);
     try {
-      const res = await adminService.createAnnouncement(annForm);
-      setAnnForm({ ...annForm, title: '', content: '' });
+      const payload = {
+        title: annForm.title,
+        content: annForm.content,
+        target_audience: annForm.target_audience,
+        announcement_date: annForm.announcement_date,
+        status: annForm.status,
+      };
+      const res = annForm.id
+        ? await adminService.updateAnnouncement(annForm.id, payload)
+        : await adminService.createAnnouncement(payload);
+      setAnnForm({ id: null, title: '', content: '', target_audience: 'public', announcement_date: new Date().toISOString().slice(0, 10), status: 'published' });
       setFeedback(res.message);
       await load();
     } catch (err) {
@@ -146,8 +181,17 @@ export function AdminContentPage() {
     setFieldErrors({});
     setSubmitting(true);
     try {
-      const res = await adminService.createEvent(eventForm);
-      setEventForm({ title: '', location: '', start_date: '', status: 'upcoming', description: '' });
+      const payload = {
+        title: eventForm.title,
+        location: eventForm.location,
+        start_date: eventForm.start_date,
+        status: eventForm.status,
+        description: eventForm.description,
+      };
+      const res = eventForm.id
+        ? await adminService.updateEvent(eventForm.id, payload)
+        : await adminService.createEvent(payload);
+      setEventForm({ id: null, title: '', location: '', start_date: '', status: 'upcoming', description: '' });
       setFeedback(res.message);
       await load();
     } catch (err) {
@@ -185,7 +229,7 @@ export function AdminContentPage() {
       const res = actForm.id
         ? await adminService.updateActivity(actForm.id, fd)
         : await adminService.createActivity(fd);
-      setActForm({ id: null, title: '', category: 'Keislaman & Karakter', activity_date: new Date().toISOString().slice(0, 10), description: '' });
+      setActForm({ id: null, title: '', category: 'Keislaman & Karakter', activity_date: new Date().toISOString().slice(0, 10), description: '', cover_image: '' });
       setActFile(null);
       setFeedback(res.message);
       await load();
@@ -223,7 +267,7 @@ export function AdminContentPage() {
       const res = galForm.id
         ? await adminService.updateGallery(galForm.id, fd)
         : await adminService.createGallery(fd);
-      setGalForm({ id: null, title: '', caption: '', activity_id: '', taken_at: new Date().toISOString().slice(0, 10) });
+      setGalForm({ id: null, title: '', caption: '', activity_id: '', taken_at: new Date().toISOString().slice(0, 10), image_path: '' });
       setGalFile(null);
       setFeedback(res.message);
       await load();
@@ -292,12 +336,19 @@ export function AdminContentPage() {
       <FeedbackBanner message={feedback} onDismiss={() => setFeedback('')} />
 
       {tab === 'news' ? (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <form noValidate onSubmit={submitNews} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
+        <div className="grid items-start gap-6 lg:grid-cols-12">
+          <form ref={newsFormRef} noValidate onSubmit={submitNews} className="scroll-mt-24 space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:sticky lg:top-20 lg:col-span-5">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-900">{newsForm.id ? 'Edit Berita' : 'Tambah Berita Baru'}</h2>
               {newsForm.id ? (
-                <button type="button" onClick={() => setNewsForm({ id: null, title: '', category: 'Kegiatan', content: '', status: 'published' })} className="text-xs font-semibold text-slate-600 hover:underline">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewsForm({ id: null, title: '', category: 'Kegiatan', content: '', status: 'published', thumbnail_path: '' });
+                    setNewsFile(null);
+                  }}
+                  className="text-xs font-semibold text-slate-600 hover:underline"
+                >
                   Batal Edit
                 </button>
               ) : null}
@@ -359,6 +410,11 @@ export function AdminContentPage() {
                 className="block w-full text-xs"
               />
               <FieldError message={getFieldError(fieldErrors, 'thumbnail')} />
+              {newsPreviewUrl ? (
+                <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1.5">
+                  <img src={newsPreviewUrl} alt="Pratinjau gambar berita" className="max-h-36 w-full rounded-lg object-cover" />
+                </div>
+              ) : null}
             </div>
             <button type="submit" disabled={submitting} className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99] disabled:opacity-60">
               {submitting ? 'Menyimpan...' : newsForm.id ? 'Perbarui Berita' : 'Simpan Berita'}
@@ -378,7 +434,19 @@ export function AdminContentPage() {
                     <StatusBadge status={n.status} />
                     <button
                       type="button"
-                      onClick={() => setNewsForm({ id: n.id, title: n.title, category: n.category, content: n.content, status: n.status })}
+                      onClick={() => {
+                        setNewsForm({
+                          id: n.id,
+                          title: n.title,
+                          category: n.category,
+                          content: n.content,
+                          status: n.status,
+                          thumbnail_path: n.thumbnail || '',
+                        });
+                        setNewsFile(null);
+                        setFieldErrors({});
+                        scrollToElement(newsFormRef.current);
+                      }}
                       className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
                     >
                       Edit
@@ -395,9 +463,20 @@ export function AdminContentPage() {
       ) : null}
 
       {tab === 'announcements' ? (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <form noValidate onSubmit={submitAnn} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
-            <h2 className="text-lg font-bold text-slate-900">Tambah Pengumuman</h2>
+        <div className="grid items-start gap-6 lg:grid-cols-12">
+          <form ref={annFormRef} noValidate onSubmit={submitAnn} className="scroll-mt-24 space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:sticky lg:top-20 lg:col-span-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-bold text-slate-900">{annForm.id ? 'Edit Pengumuman' : 'Tambah Pengumuman'}</h2>
+              {annForm.id ? (
+                <button
+                  type="button"
+                  onClick={() => setAnnForm({ id: null, title: '', content: '', target_audience: 'public', announcement_date: new Date().toISOString().slice(0, 10), status: 'published' })}
+                  className="text-xs font-semibold text-slate-600 hover:underline"
+                >
+                  Batal Edit
+                </button>
+              ) : null}
+            </div>
             <div>
               <input
                 aria-invalid={Boolean(getFieldError(fieldErrors, 'title'))}
@@ -445,17 +524,37 @@ export function AdminContentPage() {
               <FieldError message={getFieldError(fieldErrors, 'content')} />
             </div>
             <button type="submit" disabled={submitting} className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99] disabled:opacity-60">
-              {submitting ? 'Menyimpan...' : 'Terbitkan Pengumuman'}
+              {submitting ? 'Menyimpan...' : annForm.id ? 'Perbarui Pengumuman' : 'Terbitkan Pengumuman'}
             </button>
           </form>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7 divide-y divide-slate-100">
             {announcements.map((a) => (
-              <div key={a.id} className="flex items-center justify-between py-3">
-                <div>
+              <div key={a.id} className="flex flex-col items-start justify-between gap-2 py-3 sm:flex-row sm:items-center">
+                <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-900">{a.title}</p>
                   <p className="text-xs text-slate-500">{a.target_audience.toUpperCase()} • {formatDateId(a.announcement_date)}</p>
                 </div>
-                <button type="button" onClick={() => setConfirmTarget({ kind: 'ann', id: a.id, name: a.title })} aria-label={`Hapus ${a.title}`} className="rounded-lg p-2 text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAnnForm({
+                        id: a.id,
+                        title: a.title || '',
+                        content: a.content || '',
+                        target_audience: a.target_audience || 'public',
+                        announcement_date: (a.announcement_date || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
+                        status: a.status || 'published',
+                      });
+                      setFieldErrors({});
+                      scrollToElement(annFormRef.current);
+                    }}
+                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                  >
+                    Edit
+                  </button>
+                  <button type="button" onClick={() => setConfirmTarget({ kind: 'ann', id: a.id, name: a.title })} aria-label={`Hapus ${a.title}`} className="rounded-lg p-2 text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
+                </div>
               </div>
             ))}
           </div>
@@ -463,9 +562,20 @@ export function AdminContentPage() {
       ) : null}
 
       {tab === 'events' ? (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <form noValidate onSubmit={submitEvent} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
-            <h2 className="text-lg font-bold text-slate-900">Tambah Agenda / Event</h2>
+        <div className="grid items-start gap-6 lg:grid-cols-12">
+          <form ref={eventFormRef} noValidate onSubmit={submitEvent} className="scroll-mt-24 space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:sticky lg:top-20 lg:col-span-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-bold text-slate-900">{eventForm.id ? 'Edit Agenda / Event' : 'Tambah Agenda / Event'}</h2>
+              {eventForm.id ? (
+                <button
+                  type="button"
+                  onClick={() => setEventForm({ id: null, title: '', location: '', start_date: '', status: 'upcoming', description: '' })}
+                  className="text-xs font-semibold text-slate-600 hover:underline"
+                >
+                  Batal Edit
+                </button>
+              ) : null}
+            </div>
             <div>
               <input
                 aria-invalid={Boolean(getFieldError(fieldErrors, 'title'))}
@@ -493,19 +603,50 @@ export function AdminContentPage() {
               />
               <FieldError message={getFieldError(fieldErrors, 'start_date')} />
             </div>
+            <select
+              value={eventForm.status}
+              onChange={(e) => setEventForm((f) => ({ ...f, status: e.target.value }))}
+              className="min-h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold"
+            >
+              <option value="upcoming">Status: Akan Datang</option>
+              <option value="ongoing">Status: Berlangsung</option>
+              <option value="completed">Status: Selesai</option>
+              <option value="cancelled">Status: Dibatalkan</option>
+            </select>
             <textarea rows={3} value={eventForm.description} onChange={(e) => setEventForm((f) => ({ ...f, description: e.target.value }))} placeholder="Deskripsi acara..." className="w-full rounded-xl border border-slate-300 p-3 text-xs" />
             <button type="submit" disabled={submitting} className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99] disabled:opacity-60">
-              {submitting ? 'Menyimpan...' : 'Simpan Agenda'}
+              {submitting ? 'Menyimpan...' : eventForm.id ? 'Perbarui Agenda' : 'Simpan Agenda'}
             </button>
           </form>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7 divide-y divide-slate-100">
             {events.map((ev) => (
-              <div key={ev.id} className="flex items-center justify-between py-3">
-                <div>
+              <div key={ev.id} className="flex flex-col items-start justify-between gap-2 py-3 sm:flex-row sm:items-center">
+                <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-900">{ev.title}</p>
                   <p className="text-xs text-slate-500">{formatDateId(ev.start_date)} • {ev.location || '-'}</p>
                 </div>
-                <button type="button" onClick={() => setConfirmTarget({ kind: 'event', id: ev.id, name: ev.title })} aria-label={`Hapus ${ev.title}`} className="rounded-lg p-2 text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
+                <div className="flex shrink-0 items-center gap-2">
+                  <StatusBadge status={ev.status} />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEventForm({
+                        id: ev.id,
+                        title: ev.title || '',
+                        location: ev.location || '',
+                        start_date: toDatetimeLocal(ev.start_date),
+                        status: ev.status || 'upcoming',
+                        description: ev.description || '',
+                      });
+                      setFieldErrors({});
+                      scrollToElement(eventFormRef.current);
+                    }}
+                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                  >
+                    Edit
+                  </button>
+                  <button type="button" onClick={() => setConfirmTarget({ kind: 'event', id: ev.id, name: ev.title })} aria-label={`Hapus ${ev.title}`} className="rounded-lg p-2 text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
+                </div>
               </div>
             ))}
           </div>
@@ -513,15 +654,15 @@ export function AdminContentPage() {
       ) : null}
 
       {tab === 'activities' ? (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <form noValidate onSubmit={submitActivity} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
+        <div className="grid items-start gap-6 lg:grid-cols-12">
+          <form ref={actFormRef} noValidate onSubmit={submitActivity} className="scroll-mt-24 space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:sticky lg:top-20 lg:col-span-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-bold text-slate-900">{actForm.id ? 'Edit Kegiatan' : 'Tambah Kegiatan'}</h2>
               {actForm.id ? (
                 <button
                   type="button"
                   onClick={() => {
-                    setActForm({ id: null, title: '', category: 'Keislaman & Karakter', activity_date: new Date().toISOString().slice(0, 10), description: '' });
+                    setActForm({ id: null, title: '', category: 'Keislaman & Karakter', activity_date: new Date().toISOString().slice(0, 10), description: '', cover_image: '' });
                     setActFile(null);
                   }}
                   className="text-xs font-semibold text-slate-600 hover:text-slate-900"
@@ -583,6 +724,11 @@ export function AdminContentPage() {
                 onChange={(e) => setActFile(e.target.files?.[0] || null)}
                 className="block w-full text-xs"
               />
+              {actPreviewUrl ? (
+                <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1.5">
+                  <img src={actPreviewUrl} alt="Pratinjau foto kegiatan" className="max-h-36 w-full rounded-lg object-cover" />
+                </div>
+              ) : null}
             </div>
             <button type="submit" disabled={submitting} className="min-h-11 w-full rounded-xl bg-sky-700 text-sm font-semibold text-white transition-all hover:bg-sky-800 active:scale-[0.99] disabled:opacity-60">
               {submitting ? 'Menyimpan...' : actForm.id ? 'Perbarui Kegiatan' : 'Simpan Kegiatan'}
@@ -606,8 +752,11 @@ export function AdminContentPage() {
                         category: a.category,
                         activity_date: (a.activity_date || '').slice(0, 10),
                         description: a.description || '',
+                        cover_image: a.cover_image || '',
                       });
                       setActFile(null);
+                      setFieldErrors({});
+                      scrollToElement(actFormRef.current);
                     }}
                     className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
                   >
@@ -622,15 +771,15 @@ export function AdminContentPage() {
       ) : null}
 
       {tab === 'galleries' ? (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <form noValidate onSubmit={submitGallery} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
+        <div className="grid items-start gap-6 lg:grid-cols-12">
+          <form ref={galFormRef} noValidate onSubmit={submitGallery} className="scroll-mt-24 space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:sticky lg:top-20 lg:col-span-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-bold text-slate-900">{galForm.id ? 'Edit Deskripsi / Foto Galeri' : 'Unggah Foto Galeri'}</h2>
               {galForm.id ? (
                 <button
                   type="button"
                   onClick={() => {
-                    setGalForm({ id: null, title: '', caption: '', activity_id: '', taken_at: new Date().toISOString().slice(0, 10) });
+                    setGalForm({ id: null, title: '', caption: '', activity_id: '', taken_at: new Date().toISOString().slice(0, 10), image_path: '' });
                     setGalFile(null);
                   }}
                   className="text-xs font-semibold text-slate-600 hover:text-slate-900"
@@ -687,6 +836,11 @@ export function AdminContentPage() {
                 className="block w-full text-xs"
               />
               <FieldError message={getFieldError(fieldErrors, 'image')} />
+              {galPreviewUrl ? (
+                <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1.5">
+                  <img src={galPreviewUrl} alt="Pratinjau foto galeri" className="max-h-40 w-full rounded-lg object-contain" />
+                </div>
+              ) : null}
             </div>
             <button type="submit" disabled={submitting} className="min-h-11 w-full rounded-xl bg-emerald-700 text-sm font-semibold text-white transition-all hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-60">
               {submitting ? 'Menyimpan...' : galForm.id ? 'Perbarui Foto Galeri' : 'Unggah ke Galeri'}
@@ -719,8 +873,11 @@ export function AdminContentPage() {
                         caption: g.caption || '',
                         activity_id: g.activity_id ? String(g.activity_id) : '',
                         taken_at: (g.taken_at || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
+                        image_path: g.image_path || '',
                       });
                       setGalFile(null);
+                      setFieldErrors({});
+                      scrollToElement(galFormRef.current);
                     }}
                     className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
                   >

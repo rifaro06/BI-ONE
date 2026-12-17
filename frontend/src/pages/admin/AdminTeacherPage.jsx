@@ -130,8 +130,8 @@ export function AdminTeacherPage() {
       {error ? <ErrorState message={error} /> : null}
       <FeedbackBanner message={feedback} onDismiss={() => setFeedback('')} />
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <form noValidate onSubmit={handleCreate} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <form noValidate onSubmit={handleCreate} className="scroll-mt-24 space-y-3 rounded-2xl border border-slate-200 bg-white p-6 lg:sticky lg:top-20 lg:col-span-5">
           <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
             <UserPlus className="h-5 w-5 text-sky-700" />
             Tambah Guru Baru

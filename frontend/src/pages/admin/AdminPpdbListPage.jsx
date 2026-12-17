@@ -25,6 +25,9 @@ import {
   getFieldError,
   inputBorderClass,
   isValidEmail,
+  sanitizeDigits,
+  sanitizePhoneInput,
+  validatePhoneNumber,
   validateRules,
   withoutFieldError,
 } from '../../utils/formValidation';
@@ -207,11 +210,11 @@ export function AdminPpdbListPage() {
         if (val && !/^\d{16}$/.test(val)) return 'NIK harus tepat 16 digit angka.';
         return '';
       },
-      parent_phone: () => {
-        const val = manualForm.parent_phone.trim();
-        if (val && val.length < 8) return 'Nomor WhatsApp wali minimal 8 karakter.';
-        return '';
-      },
+      parent_phone: () =>
+        validatePhoneNumber(manualForm.parent_phone, {
+          required: false,
+          label: 'Nomor WhatsApp wali',
+        }),
       email: () => {
         const val = manualForm.email.trim();
         if (val && !isValidEmail(val)) return 'Format email siswa tidak valid.';
@@ -722,11 +725,14 @@ export function AdminPpdbListPage() {
                   <label htmlFor="m-nisn" className="block text-xs font-semibold text-slate-800">NISN (10 digit, opsional)</label>
                   <input
                     id="m-nisn"
+                    type="text"
+                    inputMode="numeric"
                     maxLength={10}
                     aria-invalid={Boolean(getFieldError(manualErrors, 'nisn'))}
                     value={manualForm.nisn}
                     onChange={(e) => {
-                      setManualForm((f) => ({ ...f, nisn: e.target.value }));
+                      const clean = sanitizeDigits(e.target.value, 10);
+                      setManualForm((f) => ({ ...f, nisn: clean }));
                       clearManualErr('nisn');
                     }}
                     placeholder="00xxxxxxxx"
@@ -739,11 +745,14 @@ export function AdminPpdbListPage() {
                   <label htmlFor="m-nik" className="block text-xs font-semibold text-slate-800">NIK (16 digit, opsional)</label>
                   <input
                     id="m-nik"
+                    type="text"
+                    inputMode="numeric"
                     maxLength={16}
                     aria-invalid={Boolean(getFieldError(manualErrors, 'nik'))}
                     value={manualForm.nik}
                     onChange={(e) => {
-                      setManualForm((f) => ({ ...f, nik: e.target.value }));
+                      const clean = sanitizeDigits(e.target.value, 16);
+                      setManualForm((f) => ({ ...f, nik: clean }));
                       clearManualErr('nik');
                     }}
                     placeholder="3201xxxxxxxxxxxx"
@@ -768,6 +777,7 @@ export function AdminPpdbListPage() {
                   <input
                     id="m-birth-date"
                     type="date"
+                    max={todayIso()}
                     aria-invalid={Boolean(getFieldError(manualErrors, 'birth_date'))}
                     value={manualForm.birth_date}
                     onChange={(e) => {
@@ -821,13 +831,16 @@ export function AdminPpdbListPage() {
                   <input
                     id="m-parent-phone"
                     type="tel"
+                    inputMode="tel"
+                    maxLength={16}
                     aria-invalid={Boolean(getFieldError(manualErrors, 'parent_phone'))}
                     value={manualForm.parent_phone}
                     onChange={(e) => {
-                      setManualForm((f) => ({ ...f, parent_phone: e.target.value }));
+                      const clean = sanitizePhoneInput(e.target.value, { maxLength: 16 });
+                      setManualForm((f) => ({ ...f, parent_phone: clean }));
                       clearManualErr('parent_phone');
                     }}
-                    placeholder="08xx-xxxx-xxxx"
+                    placeholder="0812xxxxxxxx"
                     className={`mt-1 min-h-10 w-full rounded-xl border px-3 text-sm ${inputBorderClass(Boolean(getFieldError(manualErrors, 'parent_phone')))}`}
                   />
                   <FieldError message={getFieldError(manualErrors, 'parent_phone')} />

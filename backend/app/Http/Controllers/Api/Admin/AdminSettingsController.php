@@ -60,7 +60,7 @@ class AdminSettingsController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'min:8', 'max:25'],
+            'phone' => ['nullable', 'string', 'min:8', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ], [
             'name.required' => 'Nama lengkap administrator wajib diisi.',
@@ -69,6 +69,7 @@ class AdminSettingsController extends Controller
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email ini sudah terdaftar pada akun lain.',
             'phone.min' => 'Nomor WhatsApp/telepon minimal 8 karakter.',
+            'phone.regex' => 'Nomor WhatsApp hanya boleh berisi angka.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',

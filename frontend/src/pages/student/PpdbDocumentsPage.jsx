@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, Upload } from 'lucide-react';
 import { ppdbService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, fetchAuthorizedBlobUrl } from '../../services/apiClient';
+import { scrollToElement } from '../../utils/scroll';
 import { ErrorState, FeedbackBanner, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
 import { PpdbWhatsappReminder } from '../../components/student/PpdbWhatsappReminder';
 
@@ -12,8 +13,11 @@ export function PpdbDocumentsPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploadingType, setUploadingType] = useState('');
+  const [loadingPreviewId, setLoadingPreviewId] = useState(null);
+  const [preview, setPreview] = useState(null);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
+  const previewRef = useRef(null);
 
   const load = async () => {
     setLoading(true);
@@ -47,12 +51,24 @@ export function PpdbDocumentsPage() {
     }
   };
 
-  const handlePreview = async (documentId) => {
+  useEffect(() => {
+    if (!preview) return undefined;
+    scrollToElement(previewRef.current, 'start');
+    return () => {
+      if (preview.url) URL.revokeObjectURL(preview.url);
+    };
+  }, [preview]);
+
+  const handlePreview = async (doc) => {
+    setError('');
+    setLoadingPreviewId(doc.id);
     try {
-      const { url } = await fetchAuthorizedBlobUrl(`/ppdb/documents/${documentId}/file`);
-      window.open(url, '_blank', 'noopener,noreferrer');
+      const res = await fetchAuthorizedBlobUrl(`/ppdb/documents/${doc.id}/file`);
+      setPreview({ name: doc.original_name, ...res });
     } catch (err) {
       setError(extractErrorMessage(err, 'Gagal membuka berkas.'));
+    } finally {
+      setLoadingPreviewId(null);
     }
   };
 
@@ -164,11 +180,12 @@ export function PpdbDocumentsPage() {
                   {doc ? (
                     <button
                       type="button"
-                      onClick={() => handlePreview(doc.id)}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 active:scale-[0.99]"
+                      disabled={loadingPreviewId === doc.id}
+                      onClick={() => handlePreview(doc)}
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 active:scale-[0.99] disabled:opacity-60"
                     >
                       <Eye className="h-4 w-4" aria-hidden="true" />
-                      Lihat File
+                      {loadingPreviewId === doc.id ? 'Membuka...' : 'Lihat File'}
                     </button>
                   ) : null}
                   {!locked ? (
@@ -196,6 +213,40 @@ export function PpdbDocumentsPage() {
             );
           })}
           </div>
+
+          {preview ? (
+            <section ref={previewRef} className="scroll-mt-24 rounded-2xl border border-sky-200 bg-white p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-bold text-slate-900">Pratinjau Berkas: {preview.name}</p>
+                <div className="flex items-center gap-3">
+                  <a
+                    href={preview.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-semibold text-emerald-700 hover:underline"
+                  >
+                    Buka di Tab Baru
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setPreview(null)}
+                    className="text-xs font-semibold text-sky-700 hover:underline"
+                  >
+                    Tutup Pratinjau
+                  </button>
+                </div>
+              </div>
+              {preview.type?.includes('pdf') ? (
+                <iframe src={preview.url} title={preview.name} className="h-96 w-full rounded-xl border border-slate-200" />
+              ) : (
+                <img
+                  src={preview.url}
+                  alt={preview.name}
+                  className="max-h-96 w-full rounded-xl border border-slate-200 bg-slate-50 object-contain"
+                />
+              )}
+            </section>
+          ) : null}
 
           <PpdbWhatsappReminder
             registration={reg}

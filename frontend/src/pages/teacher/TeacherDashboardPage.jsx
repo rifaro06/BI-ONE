@@ -3,6 +3,7 @@ import { Save, User } from 'lucide-react';
 import { teacherService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, extractFieldErrors, storageUrl } from '../../services/apiClient';
+import { useObjectUrl } from '../../hooks/useObjectUrl';
 import { ErrorState, FeedbackBanner, FieldError, LoadingState, StatusBadge } from '../../components/common/UI';
 import { getFieldError, inputBorderClass, isValidEmail, validateRules, withoutFieldError } from '../../utils/formValidation';
 
@@ -18,6 +19,7 @@ export function TeacherDashboardPage() {
     contact_email: '',
   });
   const [photoFile, setPhotoFile] = useState(null);
+  const photoPreviewUrl = useObjectUrl(photoFile);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -201,6 +203,18 @@ export function TeacherDashboardPage() {
               className="mt-1 block w-full text-xs text-slate-700"
             />
             <FieldError message={getFieldError(fieldErrors, 'photo')} />
+            {photoPreviewUrl || teacher?.photo ? (
+              <div className="mt-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2">
+                <img
+                  src={photoPreviewUrl || storageUrl(teacher.photo)}
+                  alt="Pratinjau foto profil guru"
+                  className="h-14 w-14 rounded-lg object-cover border border-slate-200"
+                />
+                <p className="text-xs text-slate-600">
+                  {photoPreviewUrl ? 'Pratinjau foto baru sebelum disimpan.' : 'Foto profil saat ini.'}
+                </p>
+              </div>
+            ) : null}
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="t-bio" className="block text-sm font-semibold text-slate-800">Biografi Singkat</label>

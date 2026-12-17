@@ -4,7 +4,15 @@ import { authService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
 import { FeedbackBanner, FieldError } from '../../components/common/UI';
-import { getFieldError, inputBorderClass, validateRules, withoutFieldError } from '../../utils/formValidation';
+import { PasswordInput } from '../../components/common/PasswordInput';
+import {
+  getFieldError,
+  inputBorderClass,
+  sanitizePhoneInput,
+  validatePhoneNumber,
+  validateRules,
+  withoutFieldError,
+} from '../../utils/formValidation';
 
 export function AccountProfilePage() {
   const { user, refreshUser } = useAuth();
@@ -38,17 +46,17 @@ export function AccountProfilePage() {
     setFeedback('');
 
     const changingPassword = Boolean(form.new_password || form.new_password_confirmation || form.current_password);
-    const trimmedPhone = form.phone.trim();
     const { valid, errors } = validateRules({
       name: () => {
         if (!form.name.trim()) return 'Nama lengkap wajib diisi.';
         if (form.name.trim().length < 3) return 'Nama lengkap minimal 3 karakter.';
         return '';
       },
-      phone: () => {
-        if (trimmedPhone && trimmedPhone.length < 8) return 'Nomor telepon / WhatsApp minimal 8 karakter.';
-        return '';
-      },
+      phone: () =>
+        validatePhoneNumber(form.phone, {
+          required: false,
+          label: 'Nomor telepon / WhatsApp',
+        }),
       current_password: () =>
         changingPassword && !form.current_password ? 'Kata sandi saat ini wajib diisi.' : '',
       new_password: () => {
@@ -125,10 +133,15 @@ export function AccountProfilePage() {
                 </label>
                 <input
                   id="acc-phone"
+                  type="tel"
+                  inputMode="tel"
+                  maxLength={16}
+                  placeholder="0812xxxxxxxx"
                   aria-invalid={Boolean(getFieldError(fieldErrors, 'phone'))}
                   value={form.phone}
                   onChange={(e) => {
-                    setForm((f) => ({ ...f, phone: e.target.value }));
+                    const clean = sanitizePhoneInput(e.target.value, { maxLength: 16 });
+                    setForm((f) => ({ ...f, phone: clean }));
                     setFieldErrors((prev) => withoutFieldError(prev, 'phone'));
                   }}
                   className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'phone')))}`}
@@ -153,17 +166,16 @@ export function AccountProfilePage() {
                   <label htmlFor="acc-current-password" className="block text-xs font-semibold text-slate-700">
                     Kata Sandi Saat Ini
                   </label>
-                  <input
+                  <PasswordInput
                     id="acc-current-password"
-                    type="password"
+                    autoComplete="current-password"
                     placeholder="Masukkan kata sandi saat ini"
-                    aria-invalid={Boolean(getFieldError(fieldErrors, 'current_password'))}
+                    hasError={Boolean(getFieldError(fieldErrors, 'current_password'))}
                     value={form.current_password}
                     onChange={(e) => {
                       setForm((f) => ({ ...f, current_password: e.target.value }));
                       setFieldErrors((prev) => withoutFieldError(prev, 'current_password'));
                     }}
-                    className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'current_password')))}`}
                   />
                   <FieldError message={getFieldError(fieldErrors, 'current_password')} />
                 </div>
@@ -171,17 +183,16 @@ export function AccountProfilePage() {
                   <label htmlFor="acc-new-password" className="block text-xs font-semibold text-slate-700">
                     Kata Sandi Baru
                   </label>
-                  <input
+                  <PasswordInput
                     id="acc-new-password"
-                    type="password"
+                    autoComplete="new-password"
                     placeholder="Minimal 8 karakter"
-                    aria-invalid={Boolean(getFieldError(fieldErrors, 'new_password'))}
+                    hasError={Boolean(getFieldError(fieldErrors, 'new_password'))}
                     value={form.new_password}
                     onChange={(e) => {
                       setForm((f) => ({ ...f, new_password: e.target.value }));
                       setFieldErrors((prev) => withoutFieldError(prev, 'new_password'));
                     }}
-                    className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'new_password')))}`}
                   />
                   <FieldError message={getFieldError(fieldErrors, 'new_password')} />
                 </div>
@@ -189,17 +200,16 @@ export function AccountProfilePage() {
                   <label htmlFor="acc-new-password-confirm" className="block text-xs font-semibold text-slate-700">
                     Ulangi Kata Sandi Baru
                   </label>
-                  <input
+                  <PasswordInput
                     id="acc-new-password-confirm"
-                    type="password"
+                    autoComplete="new-password"
                     placeholder="Ketik ulang kata sandi baru"
-                    aria-invalid={Boolean(getFieldError(fieldErrors, 'new_password_confirmation'))}
+                    hasError={Boolean(getFieldError(fieldErrors, 'new_password_confirmation'))}
                     value={form.new_password_confirmation}
                     onChange={(e) => {
                       setForm((f) => ({ ...f, new_password_confirmation: e.target.value }));
                       setFieldErrors((prev) => withoutFieldError(prev, 'new_password_confirmation'));
                     }}
-                    className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'new_password_confirmation')))}`}
                   />
                   <FieldError message={getFieldError(fieldErrors, 'new_password_confirmation')} />
                 </div>

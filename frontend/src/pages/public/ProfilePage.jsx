@@ -110,13 +110,15 @@ export function ProfilePage() {
             </div>
 
             <div className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white lg:col-span-5">
-              <img
-                src="/images/sambutan.png"
-                alt="Sambutan Pimpinan Bina Ikhwani"
-                width="640"
-                height="400"
-                className="aspect-[16/10] w-full object-cover"
-              />
+              <div className="flex items-center justify-center border-b border-slate-100 bg-slate-50 px-4 py-4">
+                <img
+                  src="/images/sambutan.png"
+                  alt="Sambutan Pimpinan Bina Ikhwani"
+                  width="401"
+                  height="498"
+                  className="h-72 w-auto max-w-full rounded-xl object-contain shadow-sm sm:h-80"
+                />
+              </div>
               <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Sambutan Pimpinan</p>

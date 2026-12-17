@@ -4,7 +4,15 @@ import { ArrowLeft, CheckCircle2, Eye, EyeOff, UserPlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
 import { FieldError } from '../../components/common/UI';
-import { getFieldError, inputBorderClass, isValidEmail, validateRules, withoutFieldError } from '../../utils/formValidation';
+import {
+  getFieldError,
+  inputBorderClass,
+  isValidEmail,
+  sanitizePhoneInput,
+  validatePhoneNumber,
+  validateRules,
+  withoutFieldError,
+} from '../../utils/formValidation';
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -32,7 +40,12 @@ export function RegisterPage() {
         if (!isValidEmail(form.email)) return 'Format alamat email tidak valid.';
         return '';
       },
-      phone: () => (!form.phone.trim() ? 'Nomor WhatsApp aktif wajib diisi.' : ''),
+      phone: () =>
+        validatePhoneNumber(form.phone, {
+          required: true,
+          label: 'Nomor WhatsApp',
+          requiredMessage: 'Nomor WhatsApp aktif wajib diisi.',
+        }),
       password: () => {
         if (!form.password) return 'Kata sandi wajib diisi.';
         if (form.password.length < 8) return 'Kata sandi minimal 8 karakter.';
@@ -103,6 +116,7 @@ export function RegisterPage() {
               <input
                 id="reg-name"
                 type="text"
+                placeholder="Contoh: Ahmad Fauzan"
                 aria-invalid={Boolean(getFieldError(fieldErrors, 'name'))}
                 value={form.name}
                 onChange={(e) => {
@@ -120,6 +134,7 @@ export function RegisterPage() {
                 <input
                   id="reg-email"
                   type="email"
+                  placeholder="nama@email.com"
                   aria-invalid={Boolean(getFieldError(fieldErrors, 'email'))}
                   value={form.email}
                   onChange={(e) => {
@@ -135,10 +150,13 @@ export function RegisterPage() {
                 <input
                   id="reg-phone"
                   type="tel"
+                  inputMode="tel"
+                  maxLength={16}
                   aria-invalid={Boolean(getFieldError(fieldErrors, 'phone'))}
                   value={form.phone}
                   onChange={(e) => {
-                    setForm((f) => ({ ...f, phone: e.target.value }));
+                    const clean = sanitizePhoneInput(e.target.value, { maxLength: 16 });
+                    setForm((f) => ({ ...f, phone: clean }));
                     setFieldErrors((prev) => withoutFieldError(prev, 'phone'));
                   }}
                   placeholder="0812xxxxxxxx"

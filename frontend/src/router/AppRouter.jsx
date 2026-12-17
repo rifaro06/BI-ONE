@@ -73,6 +73,7 @@ function RouteTitleSync() {
     const exact = ROUTE_TITLES.find((r) => r.path === pathname);
     const prefix = ROUTE_TITLES.slice(1).find((r) => pathname.startsWith(r.path));
     document.title = exact?.title || prefix?.title || 'BI ONE | SMP & SMK Bina Ikhwani Bogor';
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
   return null;
 }
@@ -102,8 +103,6 @@ const STUDENT_NAV = [
 const TEACHER_NAV = [
   { to: '/guru/dashboard', label: 'Ringkasan', icon: LayoutDashboard, end: true },
   { to: '/guru/ppdb', label: 'Data & Verifikasi PPDB', icon: ClipboardList },
-  { to: '/guru/konten', label: 'Berita, Agenda & Galeri', icon: Newspaper },
-  { to: '/guru/sekolah', label: 'Profil SMP/SMK & Jurusan', icon: Building2 },
   { to: '/guru/profil', label: 'Profil Guru Saya', icon: User },
 ];
 
@@ -173,12 +172,12 @@ export function AppRouter() {
               </RequireRole>
             }
           >
+            <Route path="/guru" element={<Navigate to="/guru/dashboard" replace />} />
             <Route path="/guru/dashboard" element={<TeacherOverviewPage />} />
             <Route path="/guru/ppdb" element={<AdminPpdbListPage />} />
             <Route path="/guru/ppdb/:id" element={<AdminPpdbDetailPage />} />
-            <Route path="/guru/konten" element={<AdminContentPage />} />
-            <Route path="/guru/sekolah" element={<AdminSchoolPage />} />
             <Route path="/guru/profil" element={<TeacherDashboardPage />} />
+            <Route path="/guru/*" element={<Navigate to="/guru/dashboard" replace />} />
           </Route>
 
           <Route

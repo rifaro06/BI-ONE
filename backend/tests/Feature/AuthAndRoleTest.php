@@ -88,23 +88,23 @@ class AuthAndRoleTest extends TestCase
 
         $this->actingAs($teacher, 'sanctum')
             ->getJson('/api/v1/admin/news')
-            ->assertOk();
+            ->assertForbidden();
 
         $this->actingAs($teacher, 'sanctum')
             ->getJson('/api/v1/admin/events')
-            ->assertOk();
+            ->assertForbidden();
 
         $this->actingAs($teacher, 'sanctum')
             ->getJson('/api/v1/admin/galleries')
-            ->assertOk();
+            ->assertForbidden();
 
         $this->actingAs($teacher, 'sanctum')
             ->getJson('/api/v1/admin/school-profiles')
-            ->assertOk();
+            ->assertForbidden();
 
         $this->actingAs($teacher, 'sanctum')
             ->getJson('/api/v1/admin/majors')
-            ->assertOk();
+            ->assertForbidden();
 
         $this->actingAs($admin, 'sanctum')
             ->getJson('/api/v1/admin/dashboard')
@@ -133,5 +133,31 @@ class AuthAndRoleTest extends TestCase
 
         $this->withToken($token)->getJson('/api/v1/auth/me')->assertOk();
         $this->withToken($token)->postJson('/api/v1/auth/logout')->assertOk();
+    }
+
+    public function test_invalid_letters_in_phone_nik_and_nisn_are_rejected(): void
+    {
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Penguji Format Salah',
+            'email' => 'salah.format@example.com',
+            'phone' => 'abc1234567',
+            'password' => 'SecretPass123!',
+            'password_confirmation' => 'SecretPass123!',
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors(['phone']);
+
+        $student = User::where('role', 'student')->firstOrFail();
+        $schoolProfileId = \App\Models\SchoolProfile::firstOrFail()->id;
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson('/api/v1/ppdb/my-registration', [
+                'action' => 'draft',
+                'school_profile_id' => $schoolProfileId,
+                'full_name' => 'Penguji Draft',
+                'nisn' => 'abc1234567',
+                'nik' => 'fasdfsdfaf',
+                'parent_phone' => 'wa-tidak-valid',
+            ])->assertStatus(422)
+            ->assertJsonValidationErrors(['nisn', 'nik', 'parent_phone']);
     }
 }

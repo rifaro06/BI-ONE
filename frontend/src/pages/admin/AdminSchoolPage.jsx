@@ -1,17 +1,32 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { adminService } from '../../services/api';
-import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
+import { extractErrorMessage, extractFieldErrors, storageUrl } from '../../services/apiClient';
+import { useObjectUrl } from '../../hooks/useObjectUrl';
+import { scrollToElement } from '../../utils/scroll';
 import { ConfirmModal, ErrorState, FeedbackBanner, FieldError, LoadingState } from '../../components/common/UI';
-import { getFieldError, inputBorderClass, isValidEmail, validateRules, withoutFieldError } from '../../utils/formValidation';
+import {
+  getFieldError,
+  inputBorderClass,
+  isValidEmail,
+  sanitizeDigits,
+  sanitizePhoneInput,
+  validatePhoneNumber,
+  validateRules,
+  withoutFieldError,
+} from '../../utils/formValidation';
 
 export function AdminSchoolPage() {
   const [profiles, setProfiles] = useState([]);
   const [majors, setMajors] = useState([]);
   const [facilities, setFacilities] = useState([]);
-  const [majorForm, setMajorForm] = useState({ code: '', name: '', description: '', career_prospects: '' });
-  const [facForm, setFacForm] = useState({ name: '', category: 'Akademik', description: '', school_profile_id: '' });
+  const [majorForm, setMajorForm] = useState({ id: null, code: '', name: '', description: '', career_prospects: '' });
+  const [facForm, setFacForm] = useState({ id: null, name: '', category: 'Akademik', description: '', school_profile_id: '', image_path: '' });
   const [facImage, setFacImage] = useState(null);
+  const facObjectUrl = useObjectUrl(facImage);
+  const facPreviewUrl = facObjectUrl || (facForm.image_path ? storageUrl(facForm.image_path) : '');
+  const majorFormRef = useRef(null);
+  const facFormRef = useRef(null);
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [loading, setLoading] = useState(true);
   const [savingProfileId, setSavingProfileId] = useState(null);
@@ -52,6 +67,9 @@ export function AdminSchoolPage() {
 
     const { valid, errors } = validateRules({
       school_name: () => (!profile.school_name?.trim() ? 'Nama sekolah wajib diisi.' : ''),
+      npsn: () => (profile.npsn?.trim() && !/^\d{6,12}$/.test(profile.npsn.trim()) ? 'NPSN harus berisi 6–12 digit angka.' : ''),
+      postal_code: () => (profile.postal_code?.trim() && !/^\d{5,10}$/.test(profile.postal_code.trim()) ? 'Kode pos harus berisi 5–10 digit angka.' : ''),
+      phone: () => validatePhoneNumber(profile.phone, { required: false, label: 'Nomor WhatsApp / telepon' }),
       email: () =>
         profile.email?.trim() && !isValidEmail(profile.email) ? 'Format email tidak valid.' : '',
     });
@@ -93,8 +111,16 @@ export function AdminSchoolPage() {
     setMajorErrors({});
     setSubmittingMajor(true);
     try {
-      const res = await adminService.createMajor(majorForm);
-      setMajorForm({ code: '', name: '', description: '', career_prospects: '' });
+      const payload = {
+        code: majorForm.code,
+        name: majorForm.name,
+        description: majorForm.description,
+        career_prospects: majorForm.career_prospects,
+      };
+      const res = majorForm.id
+        ? await adminService.updateMajor(majorForm.id, payload)
+        : await adminService.createMajor(payload);
+      setMajorForm({ id: null, code: '', name: '', description: '', career_prospects: '' });
       setFeedback(res.message);
       await load();
     } catch (err) {
@@ -129,8 +155,10 @@ export function AdminSchoolPage() {
       fd.append('description', facForm.description);
       if (facForm.school_profile_id) fd.append('school_profile_id', facForm.school_profile_id);
       if (facImage) fd.append('image', facImage);
-      const res = await adminService.createFacility(fd);
-      setFacForm({ name: '', category: 'Akademik', description: '', school_profile_id: '' });
+      const res = facForm.id
+        ? await adminService.updateFacility(facForm.id, fd)
+        : await adminService.createFacility(fd);
+      setFacForm({ id: null, name: '', category: 'Akademik', description: '', school_profile_id: '', image_path: '' });
       setFacImage(null);
       setFeedback(res.message);
       await load();
@@ -193,7 +221,22 @@ export function AdminSchoolPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor={`npsn-${p.id}`} className="block text-xs font-semibold text-slate-700">NPSN</label>
-                <input id={`npsn-${p.id}`} value={p.npsn || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, npsn: e.target.value } : x))} placeholder="NPSN" className="mt-1 min-h-10 w-full rounded-xl border border-slate-300 px-3 text-xs" />
+                <input
+                  id={`npsn-${p.id}`}
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={12}
+                  aria-invalid={Boolean(getFieldError(pErr, 'npsn'))}
+                  value={p.npsn || ''}
+                  onChange={(e) => {
+                    const clean = sanitizeDigits(e.target.value, 12);
+                    setProfiles((arr) => arr.map((x, i) => (i === idx ? { ...x, npsn: clean } : x)));
+                    clearProfileErr('npsn');
+                  }}
+                  placeholder="NPSN (8 digit)"
+                  className={`mt-1 min-h-10 w-full rounded-xl border px-3 text-xs ${inputBorderClass(Boolean(getFieldError(pErr, 'npsn')))}`}
+                />
+                <FieldError message={getFieldError(pErr, 'npsn')} />
               </div>
               <div>
                 <label htmlFor={`principal-${p.id}`} className="block text-xs font-semibold text-slate-700">Kepala Sekolah</label>
@@ -201,7 +244,22 @@ export function AdminSchoolPage() {
               </div>
               <div>
                 <label htmlFor={`phone-${p.id}`} className="block text-xs font-semibold text-slate-700">No. WhatsApp Admin PPDB / Telepon</label>
-                <input id={`phone-${p.id}`} value={p.phone || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, phone: e.target.value } : x))} placeholder="08xx-xxxx-xxxx" className="mt-1 min-h-10 w-full rounded-xl border border-slate-300 px-3 text-xs" />
+                <input
+                  id={`phone-${p.id}`}
+                  type="tel"
+                  inputMode="tel"
+                  maxLength={20}
+                  aria-invalid={Boolean(getFieldError(pErr, 'phone'))}
+                  value={p.phone || ''}
+                  onChange={(e) => {
+                    const clean = sanitizePhoneInput(e.target.value, { allowFormatting: true, maxLength: 20 });
+                    setProfiles((arr) => arr.map((x, i) => (i === idx ? { ...x, phone: clean } : x)));
+                    clearProfileErr('phone');
+                  }}
+                  placeholder="08xx-xxxx-xxxx"
+                  className={`mt-1 min-h-10 w-full rounded-xl border px-3 text-xs ${inputBorderClass(Boolean(getFieldError(pErr, 'phone')))}`}
+                />
+                <FieldError message={getFieldError(pErr, 'phone')} />
                 <p className="mt-1 text-[11px] text-slate-500">Digunakan sebagai tujuan pengingat WhatsApp PPDB &amp; halaman Kontak.</p>
               </div>
               <div>
@@ -220,6 +278,57 @@ export function AdminSchoolPage() {
                 />
                 <FieldError message={getFieldError(pErr, 'email')} />
               </div>
+              <div className="sm:col-span-2">
+                <label htmlFor={`address-${p.id}`} className="block text-xs font-semibold text-slate-700">Alamat Sekolah</label>
+                <input
+                  id={`address-${p.id}`}
+                  value={p.address || ''}
+                  onChange={(e) => setProfiles((arr) => arr.map((x, i) => (i === idx ? { ...x, address: e.target.value } : x)))}
+                  placeholder="Alamat lengkap sekolah"
+                  className="mt-1 min-h-10 w-full rounded-xl border border-slate-300 px-3 text-xs"
+                />
+              </div>
+              <div>
+                <label htmlFor={`postal-${p.id}`} className="block text-xs font-semibold text-slate-700">Kode Pos</label>
+                <input
+                  id={`postal-${p.id}`}
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={10}
+                  aria-invalid={Boolean(getFieldError(pErr, 'postal_code'))}
+                  value={p.postal_code || ''}
+                  onChange={(e) => {
+                    const clean = sanitizeDigits(e.target.value, 10);
+                    setProfiles((arr) => arr.map((x, i) => (i === idx ? { ...x, postal_code: clean } : x)));
+                    clearProfileErr('postal_code');
+                  }}
+                  placeholder="16680"
+                  className={`mt-1 min-h-10 w-full rounded-xl border px-3 text-xs ${inputBorderClass(Boolean(getFieldError(pErr, 'postal_code')))}`}
+                />
+                <FieldError message={getFieldError(pErr, 'postal_code')} />
+              </div>
+            </div>
+            <div>
+              <label htmlFor={`welcome-${p.id}`} className="block text-xs font-semibold text-slate-700">Sambutan Pimpinan</label>
+              <textarea
+                id={`welcome-${p.id}`}
+                rows={2}
+                value={p.welcome_message || ''}
+                onChange={(e) => setProfiles((arr) => arr.map((x, i) => (i === idx ? { ...x, welcome_message: e.target.value } : x)))}
+                placeholder="Sambutan resmi kepala sekolah"
+                className="mt-1 w-full rounded-xl border border-slate-300 p-2.5 text-xs"
+              />
+            </div>
+            <div>
+              <label htmlFor={`history-${p.id}`} className="block text-xs font-semibold text-slate-700">Sejarah Singkat</label>
+              <textarea
+                id={`history-${p.id}`}
+                rows={2}
+                value={p.history || ''}
+                onChange={(e) => setProfiles((arr) => arr.map((x, i) => (i === idx ? { ...x, history: e.target.value } : x)))}
+                placeholder="Sejarah singkat satuan pendidikan"
+                className="mt-1 w-full rounded-xl border border-slate-300 p-2.5 text-xs"
+              />
             </div>
             <textarea rows={2} value={p.vision || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, vision: e.target.value } : x))} placeholder="Visi" className="w-full rounded-xl border border-slate-300 p-2.5 text-xs" />
             <textarea rows={3} value={p.mission || ''} onChange={(e) => setProfiles((arr) => arr.map((x, i) => i === idx ? { ...x, mission: e.target.value } : x))} placeholder="Misi (pisahkan per baris)" className="w-full rounded-xl border border-slate-300 p-2.5 text-xs" />
@@ -240,9 +349,25 @@ export function AdminSchoolPage() {
         })}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-          <h2 className="text-lg font-bold text-slate-900">Program Keahlian SMK</h2>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <section ref={majorFormRef} className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold text-slate-900">
+              {majorForm.id ? 'Edit Program Keahlian SMK' : 'Program Keahlian SMK'}
+            </h2>
+            {majorForm.id ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMajorForm({ id: null, code: '', name: '', description: '', career_prospects: '' });
+                  setMajorErrors({});
+                }}
+                className="text-xs font-semibold text-slate-600 hover:underline"
+              >
+                Batal Edit
+              </button>
+            ) : null}
+          </div>
           <form noValidate onSubmit={addMajor} className="space-y-2.5">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <div>
@@ -273,32 +398,69 @@ export function AdminSchoolPage() {
               </div>
             </div>
             <input value={majorForm.description} onChange={(e) => setMajorForm((f) => ({ ...f, description: e.target.value }))} placeholder="Deskripsi singkat" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-xs" />
+            <input value={majorForm.career_prospects} onChange={(e) => setMajorForm((f) => ({ ...f, career_prospects: e.target.value }))} placeholder="Prospek karier lulusan (opsional)" className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-xs" />
             <button
               type="submit"
               disabled={submittingMajor}
               className="min-h-11 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-60"
             >
-              {submittingMajor ? 'Menyimpan...' : 'Tambah Jurusan SMK'}
+              {submittingMajor ? 'Menyimpan...' : majorForm.id ? 'Perbarui Jurusan SMK' : 'Tambah Jurusan SMK'}
             </button>
           </form>
 
           <div className="divide-y divide-slate-100">
             {majors.map((m) => (
-              <div key={m.id} className="flex items-center justify-between py-2.5">
-                <div>
+              <div key={m.id} className="flex items-center justify-between gap-2 py-2.5">
+                <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-900">{m.name} ({m.code})</p>
                   <p className="text-xs text-slate-600">{m.description}</p>
                 </div>
-                <button type="button" onClick={() => setConfirmTarget({ kind: 'major', id: m.id, name: m.name })} aria-label={`Hapus ${m.name}`} className="rounded-lg p-2 text-red-700 hover:bg-red-50">
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMajorForm({
+                        id: m.id,
+                        code: m.code || '',
+                        name: m.name || '',
+                        description: m.description || '',
+                        career_prospects: m.career_prospects || '',
+                      });
+                      setMajorErrors({});
+                      scrollToElement(majorFormRef.current);
+                    }}
+                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                  >
+                    Edit
+                  </button>
+                  <button type="button" onClick={() => setConfirmTarget({ kind: 'major', id: m.id, name: m.name })} aria-label={`Hapus ${m.name}`} className="rounded-lg p-2 text-red-700 hover:bg-red-50">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-          <h2 className="text-lg font-bold text-slate-900">Fasilitas Sekolah</h2>
+        <section ref={facFormRef} className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold text-slate-900">
+              {facForm.id ? 'Edit Fasilitas Sekolah' : 'Fasilitas Sekolah'}
+            </h2>
+            {facForm.id ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setFacForm({ id: null, name: '', category: 'Akademik', description: '', school_profile_id: '', image_path: '' });
+                  setFacImage(null);
+                  setFacErrors({});
+                }}
+                className="text-xs font-semibold text-slate-600 hover:underline"
+              >
+                Batal Edit
+              </button>
+            ) : null}
+          </div>
           <form noValidate onSubmit={addFacility} className="space-y-2.5">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div>
@@ -340,26 +502,52 @@ export function AdminSchoolPage() {
                 className="block w-full text-xs"
               />
               <FieldError message={getFieldError(facErrors, 'image')} />
+              {facPreviewUrl ? (
+                <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1.5">
+                  <img src={facPreviewUrl} alt="Pratinjau foto fasilitas" className="max-h-36 w-full rounded-lg object-cover" />
+                </div>
+              ) : null}
             </div>
             <button
               type="submit"
               disabled={submittingFac}
               className="min-h-11 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-60"
             >
-              {submittingFac ? 'Menyimpan...' : 'Tambah Fasilitas'}
+              {submittingFac ? 'Menyimpan...' : facForm.id ? 'Perbarui Fasilitas' : 'Tambah Fasilitas'}
             </button>
           </form>
 
           <div className="divide-y divide-slate-100">
             {facilities.map((f) => (
-              <div key={f.id} className="flex items-center justify-between py-2.5">
-                <div>
+              <div key={f.id} className="flex items-center justify-between gap-2 py-2.5">
+                <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-900">{f.name}</p>
                   <p className="text-xs text-slate-600">{f.category}</p>
                 </div>
-                <button type="button" onClick={() => setConfirmTarget({ kind: 'facility', id: f.id, name: f.name })} aria-label={`Hapus ${f.name}`} className="rounded-lg p-2 text-red-700 hover:bg-red-50">
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFacForm({
+                        id: f.id,
+                        name: f.name || '',
+                        category: f.category || 'Akademik',
+                        description: f.description || '',
+                        school_profile_id: f.school_profile_id ? String(f.school_profile_id) : '',
+                        image_path: f.image_path || '',
+                      });
+                      setFacImage(null);
+                      setFacErrors({});
+                      scrollToElement(facFormRef.current);
+                    }}
+                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                  >
+                    Edit
+                  </button>
+                  <button type="button" onClick={() => setConfirmTarget({ kind: 'facility', id: f.id, name: f.name })} aria-label={`Hapus ${f.name}`} className="rounded-lg p-2 text-red-700 hover:bg-red-50">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>

@@ -65,13 +65,15 @@ class PpdbStudentController extends Controller
             'address' => [$isSubmit ? 'required' : 'nullable', 'string', 'max:500'],
             'origin_school' => [$isSubmit ? 'required' : 'nullable', 'string', 'max:150'],
             'parent_name' => [$isSubmit ? 'required' : 'nullable', 'string', 'max:150'],
-            'parent_phone' => [$isSubmit ? 'required' : 'nullable', 'string', 'min:8', 'max:25'],
+            'parent_phone' => [$isSubmit ? 'required' : 'nullable', 'string', 'min:8', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
         ];
 
         $validated = $request->validate($rules, [
             'nisn.digits' => 'NISN harus terdiri dari tepat 10 digit angka.',
             'nik.digits' => 'NIK harus terdiri dari tepat 16 digit angka.',
             'birth_date.before' => 'Tanggal lahir harus sebelum hari ini.',
+            'parent_phone.min' => 'Nomor WhatsApp wali minimal 8 digit angka.',
+            'parent_phone.regex' => 'Nomor WhatsApp wali hanya boleh berisi angka.',
         ]);
 
         $schoolProfile = SchoolProfile::findOrFail($validated['school_profile_id']);

@@ -5,7 +5,15 @@ import { ppdbService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, extractFieldErrors } from '../../services/apiClient';
 import { ConfirmModal, ErrorState, FeedbackBanner, FieldError, LoadingState, StatusBadge } from '../../components/common/UI';
-import { getFieldError, inputBorderClass, validateRules, withoutFieldError } from '../../utils/formValidation';
+import {
+  getFieldError,
+  inputBorderClass,
+  sanitizeDigits,
+  sanitizePhoneInput,
+  validatePhoneNumber,
+  validateRules,
+  withoutFieldError,
+} from '../../utils/formValidation';
 import { PpdbWhatsappReminder } from '../../components/student/PpdbWhatsappReminder';
 
 export function PpdbFormPage() {
@@ -65,7 +73,7 @@ export function PpdbFormPage() {
           ...f,
           school_profile_id: String(profs[0]?.id || ''),
           full_name: user?.name || '',
-          parent_phone: user?.phone || '',
+          parent_phone: '',
         }));
       }
     } catch {
@@ -111,12 +119,12 @@ export function PpdbFormPage() {
       origin_school: () => (isSubmit && !form.origin_school.trim() ? 'Sekolah asal wajib diisi.' : ''),
       address: () => (isSubmit && !form.address.trim() ? 'Alamat lengkap domisili wajib diisi.' : ''),
       parent_name: () => (isSubmit && !form.parent_name.trim() ? 'Nama orang tua / wali wajib diisi.' : ''),
-      parent_phone: () => {
-        const val = form.parent_phone.trim();
-        if (isSubmit && !val) return 'Nomor WhatsApp wali wajib diisi.';
-        if (val && val.length < 8) return 'Nomor WhatsApp wali minimal 8 karakter.';
-        return '';
-      },
+      parent_phone: () =>
+        validatePhoneNumber(form.parent_phone, {
+          required: isSubmit,
+          label: 'Nomor WhatsApp wali',
+          requiredMessage: 'Nomor WhatsApp wali wajib diisi.',
+        }),
     });
   };
 
@@ -294,12 +302,16 @@ export function PpdbFormPage() {
               <label htmlFor="nisn" className="block text-sm font-semibold text-slate-800">NISN (10 Digit)</label>
               <input
                 id="nisn"
+                type="text"
+                inputMode="numeric"
                 maxLength={10}
                 disabled={locked}
+                placeholder="Contoh: 0091234567"
                 aria-invalid={Boolean(getFieldError(fieldErrors, 'nisn'))}
                 value={form.nisn}
                 onChange={(e) => {
-                  setForm((f) => ({ ...f, nisn: e.target.value }));
+                  const clean = sanitizeDigits(e.target.value, 10);
+                  setForm((f) => ({ ...f, nisn: clean }));
                   setFieldErrors((prev) => withoutFieldError(prev, 'nisn'));
                 }}
                 className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'nisn')))}`}
@@ -311,12 +323,16 @@ export function PpdbFormPage() {
               <label htmlFor="nik" className="block text-sm font-semibold text-slate-800">NIK (16 Digit)</label>
               <input
                 id="nik"
+                type="text"
+                inputMode="numeric"
                 maxLength={16}
                 disabled={locked}
+                placeholder="Contoh: 3201xxxxxxxxxxxx"
                 aria-invalid={Boolean(getFieldError(fieldErrors, 'nik'))}
                 value={form.nik}
                 onChange={(e) => {
-                  setForm((f) => ({ ...f, nik: e.target.value }));
+                  const clean = sanitizeDigits(e.target.value, 16);
+                  setForm((f) => ({ ...f, nik: clean }));
                   setFieldErrors((prev) => withoutFieldError(prev, 'nik'));
                 }}
                 className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'nik')))}`}
@@ -329,6 +345,7 @@ export function PpdbFormPage() {
               <input
                 id="birth_place"
                 disabled={locked}
+                placeholder="Contoh: Bogor"
                 aria-invalid={Boolean(getFieldError(fieldErrors, 'birth_place'))}
                 value={form.birth_place}
                 onChange={(e) => {
@@ -345,6 +362,7 @@ export function PpdbFormPage() {
               <input
                 id="birth_date"
                 type="date"
+                max={new Date().toISOString().slice(0, 10)}
                 disabled={locked}
                 aria-invalid={Boolean(getFieldError(fieldErrors, 'birth_date'))}
                 value={form.birth_date}
@@ -381,6 +399,7 @@ export function PpdbFormPage() {
               <input
                 id="origin_school"
                 disabled={locked}
+                placeholder="Nama SD/MI atau SMP/MTs asal"
                 aria-invalid={Boolean(getFieldError(fieldErrors, 'origin_school'))}
                 value={form.origin_school}
                 onChange={(e) => {
@@ -398,6 +417,7 @@ export function PpdbFormPage() {
                 id="address"
                 rows={3}
                 disabled={locked}
+                placeholder="Alamat domisili lengkap beserta RT/RW, kelurahan, dan kecamatan"
                 aria-invalid={Boolean(getFieldError(fieldErrors, 'address'))}
                 value={form.address}
                 onChange={(e) => {
@@ -419,6 +439,7 @@ export function PpdbFormPage() {
               <input
                 id="parent_name"
                 disabled={locked}
+                placeholder="Nama lengkap ayah/ibu/wali"
                 aria-invalid={Boolean(getFieldError(fieldErrors, 'parent_name'))}
                 value={form.parent_name}
                 onChange={(e) => {
@@ -433,11 +454,16 @@ export function PpdbFormPage() {
               <label htmlFor="parent_phone" className="block text-sm font-semibold text-slate-800">Nomor WhatsApp Wali</label>
               <input
                 id="parent_phone"
+                type="tel"
+                inputMode="tel"
+                maxLength={16}
                 disabled={locked}
+                placeholder="Contoh: 081234567890"
                 aria-invalid={Boolean(getFieldError(fieldErrors, 'parent_phone'))}
                 value={form.parent_phone}
                 onChange={(e) => {
-                  setForm((f) => ({ ...f, parent_phone: e.target.value }));
+                  const clean = sanitizePhoneInput(e.target.value, { maxLength: 16 });
+                  setForm((f) => ({ ...f, parent_phone: clean }));
                   setFieldErrors((prev) => withoutFieldError(prev, 'parent_phone'));
                 }}
                 className={`mt-1 min-h-11 w-full rounded-xl border px-3.5 text-sm ${inputBorderClass(Boolean(getFieldError(fieldErrors, 'parent_phone')))}`}

@@ -16,12 +16,14 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
-            'phone' => ['required', 'string', 'min:8', 'max:25'],
+            'phone' => ['required', 'string', 'min:8', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.unique' => 'Email ini sudah terdaftar. Silakan masuk menggunakan akun Anda.',
             'phone.required' => 'Nomor WhatsApp/telepon wajib diisi.',
+            'phone.min' => 'Nomor WhatsApp minimal 8 karakter.',
+            'phone.regex' => 'Nomor WhatsApp hanya boleh berisi angka.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
@@ -91,9 +93,12 @@ class AuthController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:100'],
-            'phone' => ['nullable', 'string', 'max:25'],
+            'phone' => ['nullable', 'string', 'min:8', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
             'current_password' => ['nullable', 'required_with:new_password', 'string'],
             'new_password' => ['nullable', 'confirmed', Password::min(8)],
+        ], [
+            'phone.min' => 'Nomor telepon / WhatsApp minimal 8 karakter.',
+            'phone.regex' => 'Nomor telepon / WhatsApp hanya boleh berisi angka.',
         ]);
 
         if (! empty($validated['new_password'])) {

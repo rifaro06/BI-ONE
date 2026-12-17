@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Eye, XCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { adminService } from '../../services/api';
 import { extractErrorMessage, extractFieldErrors, fetchAuthorizedBlobUrl } from '../../services/apiClient';
+import { scrollToElement } from '../../utils/scroll';
 import { ErrorState, FeedbackBanner, FieldError, LoadingState, StatusBadge, formatDateId } from '../../components/common/UI';
 import { getFieldError, inputBorderClass, withoutFieldError } from '../../utils/formValidation';
 
@@ -16,6 +17,7 @@ export function AdminPpdbDetailPage() {
   const [statusNotes, setStatusNotes] = useState('');
   const [docNotes, setDocNotes] = useState({});
   const [preview, setPreview] = useState(null);
+  const previewRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [verifyingDocId, setVerifyingDocId] = useState(null);
@@ -40,6 +42,14 @@ export function AdminPpdbDetailPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (!preview) return undefined;
+    scrollToElement(previewRef.current, 'start');
+    return () => {
+      if (preview.url) URL.revokeObjectURL(preview.url);
+    };
+  }, [preview]);
 
   const openDocument = async (doc) => {
     try {
@@ -174,15 +184,27 @@ export function AdminPpdbDetailPage() {
           </section>
 
           {preview ? (
-            <section className="rounded-2xl border border-sky-200 bg-white p-4">
-              <div className="mb-3 flex items-center justify-between">
+            <section ref={previewRef} className="scroll-mt-24 rounded-2xl border border-sky-200 bg-white p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-bold text-slate-900">Pratinjau: {preview.name}</p>
-                <button type="button" onClick={() => setPreview(null)} className="text-xs font-semibold text-sky-700 hover:underline">Tutup Pratinjau</button>
+                <div className="flex items-center gap-3">
+                  <a
+                    href={preview.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-semibold text-emerald-700 hover:underline"
+                  >
+                    Buka di Tab Baru
+                  </a>
+                  <button type="button" onClick={() => setPreview(null)} className="text-xs font-semibold text-sky-700 hover:underline">
+                    Tutup Pratinjau
+                  </button>
+                </div>
               </div>
               {preview.type?.includes('pdf') ? (
                 <iframe src={preview.url} title={preview.name} className="h-96 w-full rounded-xl border border-slate-200" />
               ) : (
-                <img src={preview.url} alt={preview.name} className="max-h-96 rounded-xl border border-slate-200 object-contain" />
+                <img src={preview.url} alt={preview.name} className="max-h-96 w-full rounded-xl border border-slate-200 bg-slate-50 object-contain" />
               )}
             </section>
           ) : null}

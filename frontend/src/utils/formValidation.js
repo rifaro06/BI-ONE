@@ -1,7 +1,45 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_CHAR_PATTERN = /^[0-9+\-\s()]+$/;
 
 export function isValidEmail(value) {
   return EMAIL_PATTERN.test(String(value || '').trim());
+}
+
+export function sanitizeDigits(value, maxLength) {
+  const digits = String(value || '').replace(/\D+/g, '');
+  return maxLength ? digits.slice(0, maxLength) : digits;
+}
+
+export function sanitizePhoneInput(value, { allowFormatting = false, maxLength = 16 } = {}) {
+  const raw = String(value || '');
+  if (allowFormatting) {
+    return raw.replace(/[^0-9+\-\s()]/g, '').slice(0, maxLength);
+  }
+  const hasLeadingPlus = raw.trimStart().startsWith('+');
+  const digits = raw.replace(/\D+/g, '');
+  const formatted = hasLeadingPlus ? `+${digits}` : digits;
+  return maxLength ? formatted.slice(0, maxLength) : formatted;
+}
+
+export function validatePhoneNumber(
+  value,
+  { required = false, label = 'Nomor WhatsApp', requiredMessage } = {},
+) {
+  const cleaned = String(value || '').trim();
+  if (!cleaned) {
+    return required ? requiredMessage || `${label} wajib diisi.` : '';
+  }
+  if (!PHONE_CHAR_PATTERN.test(cleaned)) {
+    return `${label} hanya boleh berisi angka.`;
+  }
+  const digits = cleaned.replace(/\D+/g, '');
+  if (digits.length < 8) {
+    return `${label} minimal 8 digit angka.`;
+  }
+  if (digits.length > 15) {
+    return `${label} maksimal 15 digit angka.`;
+  }
+  return '';
 }
 
 export function getFieldError(fieldErrors, field) {
